@@ -50,15 +50,13 @@ class _MainLayoutState extends State<MainLayout> {
         ]),
         child: BottomNavigationBar(
             currentIndex: _selectedIndex,
-            selectedItemColor: Colors.deepPurpleAccent,
-            unselectedItemColor: const Color.fromRGBO(85, 127, 116, 0.741),
             onTap: _onItemTap,
             items: const [
               BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
               BottomNavigationBarItem(
                   icon: Icon(Icons.bookmark), label: "My Recipes"),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.person), label: "Profile"),
+              // BottomNavigationBarItem(
+              //     icon: Icon(Icons.person), label: "Profile"),
             ]),
       ),
     );

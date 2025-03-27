@@ -88,7 +88,6 @@ class CollectionPage extends StatelessWidget {
       ]
     };
     return Scaffold(
-      appBar: AppBar(title: Text('Saved Recipes')),
       body: ListView(
         children: categorizedRecipes.entries.map((entry) {
           String category = entry.key;
@@ -137,6 +136,7 @@ class RecipeCard extends StatelessWidget {
       leading: Image.network(imageUrl),
       onTap: () {
         // Handle recipe tap (view details, edit, delete, etc.)
+        Navigator.pushNamed(context, "/recipeDetailsPage");
       },
     );
   }

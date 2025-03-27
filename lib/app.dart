@@ -5,6 +5,7 @@ import 'package:finalproject/views/recipe_details_page.dart';
 import 'package:finalproject/views/recipe_post.dart';
 import 'package:finalproject/widgets/main_layout.dart';
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/app_theme.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -14,11 +15,12 @@ class App extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Flutter Demo',
-      theme: ThemeData(
-        // TODO
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      // theme: ThemeData(
+      //   // TODO
+      //   colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      //   useMaterial3: true,
+      // ),
+      theme: AppTheme.lightTheme,
       initialRoute: '/',
       routes: {
         //'/': (context) => SplashScreen(),
@@ -28,7 +30,6 @@ class App extends StatelessWidget {
         "/profilePage": (context) => ProfilePage(),
         "/recipeDetailsPage": (context) => RecipeDetailsPage(),
         "/recipePost": (context) => RecipeFormPage(),
-        //"/recipeAddPage": (context) => recipeAddPage(),
       },
       home: MainLayout(),
     );

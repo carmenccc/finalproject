@@ -29,16 +29,18 @@ class AppTheme {
           textStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
-
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(), //Default border
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.primary),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.secondary, width: 2.0),
-        ),
-      ),
+          border: OutlineInputBorder(), //Default border
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: AppColors.primary),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: AppColors.secondary, width: 2.0),
+          ),
+          hintStyle: TextStyle(
+            color: AppColors.textSubtile,
+          ),
+          labelStyle: TextStyle(color: AppColors.textSecondary)),
     );
   }
 }

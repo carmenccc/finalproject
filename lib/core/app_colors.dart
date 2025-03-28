@@ -7,4 +7,5 @@ class AppColors {
   static const Color background = Colors.white;
   static const Color textPrimary = Colors.black87;
   static const Color textSecondary = Colors.black54;
+  static const Color textSubtile = Color.fromARGB(255, 132, 133, 135);
 }

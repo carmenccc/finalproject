@@ -1,34 +1,5 @@
-// import 'package:finalproject/models/recipe_model.dart';
-// import 'package:finalproject/widgets/app_bar.dart';
-// import 'package:flutter/material.dart';
-
-// class RecipePost extends StatefulWidget {
-//   // final Recipe? recipe;
-//   // const RecipePost({Key? key, required this.recipe}) : super(key: key);
-
-//   const RecipePost({super.key});
-
-//   @override
-//   State<RecipePost> createState() => _RecipePostState();
-// }
-
-// class _RecipePostState extends State<RecipePost> {
-//   /** Dummy Data for a recipe */
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: CustomAppBar(
-//         title: "Recipe Post",
-//         showBackButton: true,
-//       ),
-//       body: Center(
-//         child: Icon(Icons.book),
-//       ),
-//     );
-//   }
-// }
-
+import 'package:finalproject/core/app_colors.dart';
+import 'package:finalproject/core/app_theme.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive_forms/reactive_forms.dart';
@@ -38,12 +9,50 @@ class RecipeFormPage extends StatefulWidget {
 
   const RecipeFormPage({Key? key, this.recipe}) : super(key: key);
 
+  // Dummy data for edit
+  //const RecipeFormPage({Key? key}) : super(key: key);
+
   @override
   _RecipeFormPageState createState() => _RecipeFormPageState();
 }
 
 class _RecipeFormPageState extends State<RecipeFormPage> {
-  late FormGroup form;
+  //Recipe? recipe;
+  /** Dummy Data */
+  final List<Map<String, dynamic>> _albums = [
+    {'id': 1, 'name': 'Favorite'},
+    {'id': 2, 'name': 'Pupusa'},
+    {'id': 3, 'name': 'Fried Rice'},
+    {'id': 4, 'name': 'Bibimbap'},
+  ];
+  // Recipe recipe = Recipe(
+  //   id: null,
+  //   title: "Fried Rice",
+  //   ingredients: [
+  //     {"name": "cooked rice", "amount": "2", "unit": "cup"},
+  //     {"name": "shrimp", "amount": "1", "unit": "cup"},
+  //     {"name": "eggs", "amount": "2", "unit": "(beaten)"},
+  //     {"name": "mixed vegetables", "amount": "1", "unit": "cup"},
+  //     {"name": "vegetable oil", "amount": "2", "unit": "tbsp"},
+  //     {"name": "soy sauce", "amount": "2", "unit": "tbsp"},
+  //     {"name": "sesame oil", "amount": "1", "unit": "tsp"},
+  //     {"name": "garlic", "amount": "2", "unit": "cloves"},
+  //     {"name": "green onions", "amount": "2", "unit": "(chopped)"},
+  //   ],
+  //   instructions:
+  //       "Stir-fried rice with vegetables, eggs, and protein, seasoned with soy sauce for a savory, flavorful dish.",
+  //   coverImage:
+  //       'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg',
+  //   albumId: 3,
+  // );
+
+  //Form elements
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _titleController;
+  late TextEditingController _instructionsController;
+  late List<Map<String, dynamic>> _ingredientList;
+  late int _selectedAlbumId;
+  late String _coverImage;
 
   bool get isEditing => widget.recipe != null;
 
@@ -51,80 +60,50 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   void initState() {
     super.initState();
 
-    form = FormGroup({
-      'title': FormControl<String>(
-          value: widget.recipe?.title ?? '', validators: [Validators.required]),
-      'instructions': FormControl<String>(
-          value: widget.recipe?.instructions ?? '',
-          validators: [Validators.required]),
-      'coverImage': FormControl<String>(value: widget.recipe?.coverImage ?? ''),
-      'ingredients': FormArray<FormGroup>(
-        (widget.recipe?.ingredients
-                    .map((ingredient) => _buildIngredientForm(ingredient))
-                    .toList() ??
-                [])
-            .cast<AbstractControl<FormGroup>>(), // Explicit cast to fix error
-      ),
-    });
+    // Initialize form data based on edit or create
+    _titleController = TextEditingController(text: widget.recipe?.title ?? '');
+    _instructionsController =
+        TextEditingController(text: widget.recipe?.instructions ?? '');
+    _ingredientList = widget.recipe?.ingredients
+            .map((e) => {
+                  "name": e["name"].toString(),
+                  "amount": e["amount"].toString(),
+                  "unit": e["unit"].toString()
+                })
+            .toList() ??
+        [];
+    _selectedAlbumId = widget.recipe?.albumId ?? 1;
+    _coverImage = widget.recipe?.coverImage ??
+        'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg';
   }
 
-  FormGroup _buildIngredientForm(Map<String, dynamic>? ingredient) {
-    return FormGroup({
-      'name': FormControl<String>(
-        value: ingredient?['name'] ?? '',
-        validators: [Validators.required],
-      ),
-      'amount': FormControl<String>(
-        value: ingredient?['amount'] ?? '',
-        validators: [Validators.required],
-      ),
-      'unit': FormControl<String>(
-        value: ingredient?['unit'] ?? '',
-      ),
-    });
-  }
+  void _selectImage() {}
 
   void _addIngredient() {
-    (form.control('ingredients') as FormArray<FormGroup>)
-        .add(_buildIngredientForm(null) as AbstractControl<FormGroup>);
+    setState(() {
+      _ingredientList.add({"name": "", "amount": "", "unit": ""});
+    });
   }
 
   void _removeIngredient(int index) {
-    (form.control('ingredients') as FormArray<FormGroup>).removeAt(index);
+    setState(() {
+      _ingredientList.removeAt(index);
+    });
   }
 
   void _saveRecipe() {
-    if (form.valid) {
-      final newRecipe = Recipe(
-        id: widget.recipe?.id,
-        title: form.control('title').value,
-        ingredients: (form.control('ingredients') as FormArray)
-            .controls
-            .map((ingredientForm) => {
-                  "name": (ingredientForm as FormGroup)
-                      .control('name')
-                      .value, // Cast each ingredientForm as FormGroup
-                  "amount":
-                      (ingredientForm as FormGroup).control('amount').value,
-                  "unit": (ingredientForm as FormGroup).control('unit').value,
-                })
-            .toList(),
-        instructions: form.control('instructions').value,
-        coverImage: form.control('coverImage').value,
-        albumId: widget.recipe?.albumId ?? 0,
+    if (_formKey.currentState!.validate()) {
+      Recipe updatedRecipe = Recipe(
+        title: _titleController.text,
+        instructions: _instructionsController.text,
+        ingredients: _ingredientList,
+        coverImage: _coverImage,
+        albumId: _selectedAlbumId,
       );
 
-      if (isEditing) {
-        // TODO: Call update function in provider
-        print("Updating recipe: ${newRecipe.title}");
-      } else {
-        // TODO: Call create function in provider
-        print("Creating new recipe: ${newRecipe.title}");
-      }
+      //TODO: db operation to add / update the recipe
 
-      Navigator.pop(context, newRecipe);
-    } else {
-      form.markAllAsTouched(); // Show validation errors if any
+      Navigator.pop(context, updatedRecipe);
     }
   }
 
@@ -135,107 +114,209 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
         title: Text(isEditing ? "Edit Recipe" : "Create Recipe"),
         leading: BackButton(),
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16),
-        child: ReactiveForm(
-          formGroup: form,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                _buildStyledTextField('title', "Recipe Title"),
-                SizedBox(height: 10),
-                _buildStyledTextField('instructions', "Instructions",
-                    maxLines: 3),
-                SizedBox(height: 10),
-                _buildStyledTextField('coverImage', "Cover Image URL"),
-                SizedBox(height: 20),
-
-                // **Ingredients Section**
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text("Ingredients",
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                ),
-                SizedBox(height: 10),
-
-                ReactiveFormArray(
-                  formArrayName: 'ingredients',
-                  builder: (context, formArray, child) {
-                    return Column(
-                      children:
-                          List.generate(formArray.controls.length, (index) {
-                        return _buildIngredientRow(index);
-                      }),
-                    );
-                  },
-                ),
-
-                SizedBox(height: 10),
-                ElevatedButton.icon(
-                  onPressed: _addIngredient,
-                  icon: Icon(Icons.add),
-                  label: Text("Add Ingredient"),
-                ),
-
-                SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: _saveRecipe,
-                  child: Text(isEditing ? "Update Recipe" : "Create Recipe"),
-                ),
-              ],
-            ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: ElevatedButton(
+          onPressed: _saveRecipe,
+          style: ElevatedButton.styleFrom(
+            minimumSize: Size(double.infinity, 50), // Makes button full width
           ),
+          child: Text(isEditing ? 'Update Recipe' : 'Create Recipe'),
         ),
       ),
+      body: SingleChildScrollView(
+          padding: EdgeInsets.all(0),
+          child: Column(
+            children: [
+              // Cover image
+              InkWell(
+                onTap: _selectImage,
+                child: SizedBox(
+                  height: 250,
+                  child: Stack(
+                    children: [
+                      Image.network(_coverImage!,
+                          width: double.infinity, fit: BoxFit.cover),
+                      Container(
+                        width: double.infinity,
+                        height: 250,
+                        color: const Color.fromARGB(155, 109, 108, 108),
+                      ),
+                      Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add_a_photo,
+                                size: 40,
+                                color:
+                                    const Color.fromARGB(205, 255, 255, 255)),
+                            Text("Upload your recipe photo",
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color.fromARGB(
+                                        205, 255, 255, 255))),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    // Title
+                    TextFormField(
+                      controller: _titleController,
+                      decoration: InputDecoration(labelText: 'Recipe Title'),
+                      validator: (value) =>
+                          value!.isEmpty ? 'Title is requied' : null,
+                    ),
+                    SizedBox(
+                      height: 16,
+                    ),
+
+                    // Instructions
+                    TextFormField(
+                      controller: _instructionsController,
+                      decoration: InputDecoration(labelText: 'Instructions'),
+                      maxLines: 3,
+                      validator: (value) =>
+                          value!.isEmpty ? 'Instructions are requied' : null,
+                    ),
+                    SizedBox(
+                      height: 16,
+                    ),
+
+                    // Ingredients
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        section_title(titleText: "Ingredients"),
+                      ],
+                    ),
+                    Column(
+                      spacing: 8,
+                      children: _ingredientList.length == 0
+                          ? [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                    top: 16.0, bottom: 16.0),
+                                child: Text(
+                                  "Add ingredients to your recipe",
+                                  style:
+                                      TextStyle(color: AppColors.textSubtile),
+                                ),
+                              ),
+                            ]
+                          : List.generate(_ingredientList.length, (index) {
+                              return Row(
+                                children: [
+                                  // Name
+                                  Expanded(
+                                    child: TextFormField(
+                                      decoration:
+                                          InputDecoration(hintText: "Name"),
+                                      initialValue: _ingredientList[index]
+                                          ['name'],
+                                      onChanged: (val) =>
+                                          _ingredientList[index]['name'] = val,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  // Amount
+                                  SizedBox(
+                                    width: 50,
+                                    child: TextFormField(
+                                      initialValue: _ingredientList[index]
+                                          ["amount"],
+                                      decoration:
+                                          InputDecoration(hintText: '0'),
+                                      keyboardType: TextInputType.number,
+                                      validator: (value) =>
+                                          value!.isEmpty ? 'Required' : null,
+                                      onChanged: (value) =>
+                                          _ingredientList[index]["amount"] =
+                                              value,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  // Unit
+                                  SizedBox(
+                                    width: 80,
+                                    child: TextFormField(
+                                      initialValue: _ingredientList[index]
+                                          ["unit"],
+                                      decoration:
+                                          InputDecoration(hintText: 'Unit'),
+                                      validator: (value) =>
+                                          value!.isEmpty ? 'Required' : null,
+                                      onChanged: (value) =>
+                                          _ingredientList[index]["unit"] =
+                                              value,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  // Remove button
+                                  IconButton(
+                                    icon: Icon(Icons.remove_circle,
+                                        color: Colors.red),
+                                    onPressed: () => _removeIngredient(index),
+                                  ),
+                                ],
+                              );
+                            }),
+                    ),
+                    Center(
+                      child: IconButton(
+                          onPressed: _addIngredient,
+                          icon: Icon(Icons.add_circle)),
+                    ),
+                    SizedBox(height: 16),
+
+                    // Album dropdown
+                    DropdownButtonFormField<int>(
+                        value: _selectedAlbumId,
+                        decoration: InputDecoration(labelText: 'Save to Album'),
+                        items: _albums
+                            .map((e) => DropdownMenuItem<int>(
+                                  value: e['id'],
+                                  child: Text(e['name']),
+                                ))
+                            .toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedAlbumId = value!;
+                          });
+                        }),
+                    SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ],
+          )),
     );
   }
+}
 
-  Widget _buildStyledTextField(String controlName, String label,
-      {int maxLines = 1}) {
-    return ReactiveTextField<String>(
-      formControlName: controlName,
-      readOnly: isEditing, // Disable input when editing
-      decoration: InputDecoration(
-        labelText: label,
-        border: isEditing ? InputBorder.none : OutlineInputBorder(),
-        filled: isEditing,
-        fillColor: isEditing ? Colors.grey[200] : Colors.white,
-      ),
-      maxLines: maxLines,
-    );
-  }
+class section_title extends StatelessWidget {
+  final String titleText;
+  const section_title({super.key, required this.titleText});
 
-  Widget _buildIngredientRow(int index) {
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            child: ReactiveTextField<String>(
-              formControlName: 'name',
-              decoration: InputDecoration(labelText: "Name"),
-            ),
-          ),
-          SizedBox(width: 10),
-          Expanded(
-            child: ReactiveTextField<String>(
-              formControlName: 'amount',
-              decoration: InputDecoration(labelText: "Amount"),
-            ),
-          ),
-          SizedBox(width: 10),
-          Expanded(
-            child: ReactiveTextField<String>(
-              formControlName: 'unit',
-              decoration: InputDecoration(labelText: "Unit"),
-            ),
-          ),
-          IconButton(
-            icon: Icon(Icons.remove_circle, color: Colors.red),
-            onPressed: () => _removeIngredient(index),
-          ),
-        ],
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        titleText,
+        maxLines: 1,
+        style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).primaryColor),
       ),
     );
   }

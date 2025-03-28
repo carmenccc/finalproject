@@ -1,6 +1,7 @@
 import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/app_theme.dart';
 import 'package:finalproject/models/recipe_model.dart';
+import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
@@ -195,7 +196,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        section_title(titleText: "Ingredients"),
+                        SectionTitle(titleText: "Ingredients"),
                       ],
                     ),
                     Column(
@@ -298,26 +299,6 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               ),
             ],
           )),
-    );
-  }
-}
-
-class section_title extends StatelessWidget {
-  final String titleText;
-  const section_title({super.key, required this.titleText});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        titleText,
-        maxLines: 1,
-        style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).primaryColor),
-      ),
     );
   }
 }

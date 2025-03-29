@@ -1,5 +1,6 @@
 import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/app_theme.dart';
+import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
@@ -20,32 +21,7 @@ class RecipeFormPage extends StatefulWidget {
 class _RecipeFormPageState extends State<RecipeFormPage> {
   //Recipe? recipe;
   /** Dummy Data */
-  final List<Map<String, dynamic>> _albums = [
-    {'id': 1, 'name': 'Favorite'},
-    {'id': 2, 'name': 'Pupusa'},
-    {'id': 3, 'name': 'Fried Rice'},
-    {'id': 4, 'name': 'Bibimbap'},
-  ];
-  // Recipe recipe = Recipe(
-  //   id: null,
-  //   title: "Fried Rice",
-  //   ingredients: [
-  //     {"name": "cooked rice", "amount": "2", "unit": "cup"},
-  //     {"name": "shrimp", "amount": "1", "unit": "cup"},
-  //     {"name": "eggs", "amount": "2", "unit": "(beaten)"},
-  //     {"name": "mixed vegetables", "amount": "1", "unit": "cup"},
-  //     {"name": "vegetable oil", "amount": "2", "unit": "tbsp"},
-  //     {"name": "soy sauce", "amount": "2", "unit": "tbsp"},
-  //     {"name": "sesame oil", "amount": "1", "unit": "tsp"},
-  //     {"name": "garlic", "amount": "2", "unit": "cloves"},
-  //     {"name": "green onions", "amount": "2", "unit": "(chopped)"},
-  //   ],
-  //   instructions:
-  //       "Stir-fried rice with vegetables, eggs, and protein, seasoned with soy sauce for a savory, flavorful dish.",
-  //   coverImage:
-  //       'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg',
-  //   albumId: 3,
-  // );
+  final List<Map<String, dynamic>> _albums = dummyAlbums;
 
   //Form elements
   final _formKey = GlobalKey<FormState>();

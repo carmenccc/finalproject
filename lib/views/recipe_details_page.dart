@@ -1,4 +1,5 @@
 import 'package:finalproject/core/app_colors.dart';
+import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/views/recipe_post.dart';
 import 'package:finalproject/widgets/app_bar.dart';
@@ -16,26 +17,7 @@ class RecipeDetailsPage extends StatelessWidget {
     final GlobalKey _menuKey = GlobalKey();
 
     /** Dummy Data */
-    Recipe recipe = Recipe(
-      id: null,
-      title: "Fried Rice",
-      ingredients: [
-        {"name": "cooked rice", "amount": "2", "unit": "cup"},
-        {"name": "shrimp", "amount": "1", "unit": "cup"},
-        {"name": "eggs", "amount": "2", "unit": "(beaten)"},
-        {"name": "mixed vegetables", "amount": "1", "unit": "cup"},
-        {"name": "vegetable oil", "amount": "2", "unit": "tbsp"},
-        {"name": "soy sauce", "amount": "2", "unit": "tbsp"},
-        {"name": "sesame oil", "amount": "1", "unit": "tsp"},
-        {"name": "garlic", "amount": "2", "unit": "cloves"},
-        {"name": "green onions", "amount": "2", "unit": "(chopped)"},
-      ],
-      instructions:
-          "Stir-fried rice with vegetables, eggs, and protein, seasoned with soy sauce for a savory, flavorful dish.",
-      coverImage:
-          'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg',
-      albumId: 3,
-    );
+    Recipe recipe = dummyRecipe;
 
     return Scaffold(
       body: SingleChildScrollView(

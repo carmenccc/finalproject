@@ -6,6 +6,7 @@ class Recipe {
   final List<Map<String, dynamic>> ingredients;
   // List of ingredients [{"name": "", "amount": "", "unit": ""}]
   final String instructions;
+  final List<String>? steps;
   final String coverImage;
   final int albumId;
 
@@ -14,6 +15,7 @@ class Recipe {
       required this.title,
       required this.ingredients,
       required this.instructions,
+      this.steps,
       required this.coverImage,
       required this.albumId});
 
@@ -24,6 +26,7 @@ class Recipe {
       'ingredients':
           json.encode(ingredients), // Convert ingredients list to JSON string
       'instructions': instructions,
+      'steps': json.encode(steps),
       'coverImage': coverImage,
       'albumId': albumId
     };
@@ -36,6 +39,7 @@ class Recipe {
         ingredients: List<Map<String, dynamic>>.from(
             json.decode(dbRecord['ingredients'])), // Decode JSON string to list
         instructions: dbRecord['instructions'],
+        steps: List<String>.from(json.decode(dbRecord['instructions'])),
         coverImage: dbRecord['image'],
         albumId: dbRecord['albumId']);
   }

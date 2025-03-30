@@ -28,6 +28,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   late TextEditingController _titleController;
   late TextEditingController _instructionsController;
   late List<Map<String, dynamic>> _ingredientList;
+  late List<String> _steps;
   late int _selectedAlbumId;
   late String _coverImage;
 
@@ -49,6 +50,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                 })
             .toList() ??
         [];
+    _steps = widget.recipe?.steps ?? [];
     _selectedAlbumId = widget.recipe?.albumId ?? 1;
     _coverImage = widget.recipe?.coverImage ??
         'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg';
@@ -65,6 +67,18 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   void _removeIngredient(int index) {
     setState(() {
       _ingredientList.removeAt(index);
+    });
+  }
+
+  void _addStep() {
+    setState(() {
+      _steps.add("");
+    });
+  }
+
+  void _removeStep(int index) {
+    setState(() {
+      _steps.removeAt(index);
     });
   }
 
@@ -156,7 +170,6 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                       height: 16,
                     ),
 
-                    // Instructions
                     TextFormField(
                       controller: _instructionsController,
                       decoration: InputDecoration(labelText: 'Instructions'),
@@ -169,6 +182,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                     ),
 
                     // Ingredients
+                    // -------------- Instructions ---------------------
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -181,7 +195,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                           ? [
                               Padding(
                                 padding: const EdgeInsets.only(
-                                    top: 16.0, bottom: 16.0),
+                                    top: 2.0, bottom: 8.0),
                                 child: Text(
                                   "Add ingredients to your recipe",
                                   style:
@@ -252,7 +266,73 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                           onPressed: _addIngredient,
                           icon: Icon(Icons.add_circle)),
                     ),
-                    SizedBox(height: 16),
+                    // ---------------------------------------
+
+                    // Steps
+                    // -------------- Steps ---------------------
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SectionTitle(titleText: "Steps"),
+                      ],
+                    ),
+                    Column(
+                      spacing: 8,
+                      children: _steps.length == 0
+                          ? [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                    top: 2.0, bottom: 8.0),
+                                child: Text(
+                                  "Add steps to guide your cooking",
+                                  style:
+                                      TextStyle(color: AppColors.textSubtile),
+                                ),
+                              ),
+                            ]
+                          : List.generate(_steps.length, (index) {
+                              return Row(
+                                children: [
+                                  // Order
+                                  CircleAvatar(
+                                    radius: 18,
+                                    backgroundColor: AppColors.divider,
+                                    child: Text(
+                                      (index + 1).toString(),
+                                      style: TextStyle(
+                                        //fontSize: 14,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  // Step
+                                  Expanded(
+                                    child: TextFormField(
+                                      decoration:
+                                          InputDecoration(hintText: "Step..."),
+                                      initialValue: _steps[index],
+                                      onChanged: (val) => _steps[index] = val,
+                                    ),
+                                  ),
+
+                                  // Remove button
+                                  IconButton(
+                                    icon: Icon(Icons.remove_circle,
+                                        color: Colors.red),
+                                    onPressed: () => _removeStep(index),
+                                  ),
+                                ],
+                              );
+                            }),
+                    ),
+                    Center(
+                      child: IconButton(
+                          onPressed: _addStep, icon: Icon(Icons.add_circle)),
+                    ),
+                    SizedBox(height: 24),
+                    // ---------------------------------------
 
                     // Album dropdown
                     DropdownButtonFormField<int>(

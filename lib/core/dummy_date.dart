@@ -29,8 +29,14 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Simmer beef and spices to create a flavorful broth, then serve over wheat noodles with green onions.",
+    steps: [
+      "Boil beef broth, then add beef shank, garlic, ginger, and star anise.",
+      "Simmer for 1 hour until beef is tender.",
+      "Cook wheat noodles separately and place them in a bowl.",
+      "Pour hot broth over the noodles and garnish with green onions."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg',
+        "https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg",
     albumId: 1,
   ),
   Recipe(
@@ -45,8 +51,14 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Mix masa dough, stuff with cheese and beans, flatten into discs, and cook on a hot griddle.",
+    steps: [
+      "Mix masa harina, water, and salt until a soft dough forms.",
+      "Flatten a portion of dough, add cheese and beans, then seal and shape into a disc.",
+      "Cook on a hot griddle for 4 minutes per side until golden brown.",
+      "Serve warm with salsa or curtido."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/yqpvwp1511813387.jpg',
+        "https://www.themealdb.com/images/media/meals/yqpvwp1511813387.jpg",
     albumId: 2,
   ),
   Recipe(
@@ -64,8 +76,14 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Boil broth with chili paste and garlic, cook ramen noodles, and serve topped with eggs, onions, and mushrooms.",
+    steps: [
+      "Bring chicken broth to a boil, then add chili paste and minced garlic.",
+      "Simmer for 5 minutes, then add soy sauce and mushrooms.",
+      "Cook ramen noodles separately and add them to the broth.",
+      "Top with halved soft-boiled eggs and chopped green onions."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/uyqrrv1511816027.jpg',
+        "https://www.themealdb.com/images/media/meals/uyqrrv1511816027.jpg",
     albumId: 3,
   ),
   Recipe(
@@ -83,8 +101,14 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Brown beef, then simmer with broth, vegetables, and seasonings until tender and flavorful.",
+    steps: [
+      "Brown beef in a pot with oil.",
+      "Add onions, garlic, and tomato paste, then cook for 3 minutes.",
+      "Pour in beef broth and bay leaves, then simmer for 1 hour.",
+      "Add carrots and potatoes, then cook for another 30 minutes."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/vptqpw1511798500.jpg',
+        "https://www.themealdb.com/images/media/meals/vptqpw1511798500.jpg",
     albumId: 4,
   ),
   Recipe(
@@ -101,8 +125,14 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Slow cook brisket with seasonings and broth until tender and flavorful.",
+    steps: [
+      "Sear brisket on all sides in a hot pan.",
+      "Place in a slow cooker with onion, garlic, broth, soy sauce, sugar, and bay leaves.",
+      "Cook on low for 6-8 hours until tender.",
+      "Slice and serve with sauce."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg',
+        "https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg",
     albumId: 5,
   ),
   Recipe(
@@ -118,8 +148,13 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Serve rice with sautéed vegetables, beef, and egg, topped with gochujang sauce.",
+    steps: [
+      "Cook beef and vegetables separately.",
+      "Serve over rice with a fried egg.",
+      "Drizzle with gochujang sauce and mix before eating."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg',
+        "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
     albumId: 6,
   ),
   Recipe(
@@ -138,8 +173,14 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Stir-fried rice with vegetables, eggs, and protein, seasoned with soy sauce for a savory, flavorful dish.",
+    steps: [
+      "Heat oil in a wok, then sauté garlic and shrimp.",
+      "Add beaten eggs and cook until scrambled.",
+      "Add cooked rice, mixed vegetables, soy sauce, and sesame oil.",
+      "Stir-fry until heated through, then top with green onions."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg',
+        "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
     albumId: 7,
   ),
   Recipe(
@@ -156,8 +197,13 @@ List<Recipe> dummyRecipes = [
     ],
     instructions:
         "Marinate chicken in yogurt and spices, grill, then serve in pita with fresh vegetables.",
+    steps: [
+      "Marinate chicken in yogurt, garlic, lemon juice, and spices for 2 hours.",
+      "Grill chicken until cooked through, then slice.",
+      "Serve in pita bread with cucumber and tomato slices."
+    ],
     coverImage:
-        'https://www.themealdb.com/images/media/meals/kcv6hj1598733479.jpg',
+        "https://www.themealdb.com/images/media/meals/kcv6hj1598733479.jpg",
     albumId: 8,
   ),
 ];
@@ -167,7 +213,7 @@ Recipe dummyRecipe = Recipe(
   id: 7,
   title: "Fried Rice",
   ingredients: [
-    {"name": "cooked rice", "amount": "2", "unit": "cup"},
+    {"name": "cooked rice", "amount": "2", "unit": "cups"},
     {"name": "shrimp", "amount": "1", "unit": "cup"},
     {"name": "eggs", "amount": "2", "unit": "(beaten)"},
     {"name": "mixed vegetables", "amount": "1", "unit": "cup"},
@@ -179,7 +225,13 @@ Recipe dummyRecipe = Recipe(
   ],
   instructions:
       "Stir-fried rice with vegetables, eggs, and protein, seasoned with soy sauce for a savory, flavorful dish.",
+  steps: [
+    "Heat oil in a wok, then sauté garlic and shrimp.",
+    "Add beaten eggs and cook until scrambled.",
+    "Add cooked rice, mixed vegetables, soy sauce, and sesame oil.",
+    "Stir-fry until heated through, then top with green onions."
+  ],
   coverImage:
-      'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg',
+      "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
   albumId: 7,
 );

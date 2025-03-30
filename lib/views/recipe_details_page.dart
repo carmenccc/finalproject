@@ -6,18 +6,30 @@ import 'package:finalproject/widgets/app_bar.dart';
 import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
 
-class RecipeDetailsPage extends StatelessWidget {
+class RecipeDetailsPage extends StatefulWidget {
   const RecipeDetailsPage({super.key});
-  // final Recipe? recipe;
-  // const RecipeDetailsPage({Key? key, this.recipe}) : super(key: key);
 
+  @override
+  State<RecipeDetailsPage> createState() => _RecipeDetailsPageState();
+}
+
+class _RecipeDetailsPageState extends State<RecipeDetailsPage>
+    with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     // GlobalKey for menu botton to locate its position
     final GlobalKey _menuKey = GlobalKey();
+    // Controller for tab bar
+    late TabController _tabController = TabController(length: 2, vsync: this);
 
     /** Dummy Data */
     Recipe recipe = dummyRecipe;
+
+    @override
+    void dispose() {
+      _tabController.dispose();
+      super.dispose();
+    }
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -29,7 +41,7 @@ class RecipeDetailsPage extends StatelessWidget {
                 Hero(
                   tag: recipe.title,
                   child: Container(
-                    height: MediaQuery.of(context).size.height / 2.1,
+                    height: MediaQuery.of(context).size.height / 2.2,
                     decoration: BoxDecoration(
                         image: DecorationImage(
                       fit: BoxFit.cover,
@@ -37,7 +49,6 @@ class RecipeDetailsPage extends StatelessWidget {
                     )),
                   ),
                 ),
-
                 // Nav buttons
                 Positioned(
                   top: 30,
@@ -68,10 +79,9 @@ class RecipeDetailsPage extends StatelessWidget {
                     ),
                   ),
                 ),
-
-                // Detail content panel
+                // Rounded panel corner
                 Positioned(
-                  top: MediaQuery.of(context).size.width - 2,
+                  top: MediaQuery.of(context).size.width - 20,
                   left: 0,
                   right: 0,
                   child: Container(
@@ -85,6 +95,7 @@ class RecipeDetailsPage extends StatelessWidget {
                 )
               ],
             ),
+
             // Drag handle
             Center(
               child: Container(
@@ -104,13 +115,27 @@ class RecipeDetailsPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Title
                   Text(
                     recipe.title,
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontSize: 20,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                  SizedBox(
+                    height: 16,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      IconTag(icon: Icons.alarm, text: "10 Min"),
+                      SizedBox(width: 10),
+                      IconTag(icon: Icons.eco, text: "120 cal"),
+                      SizedBox(width: 10),
+                      IconTag(icon: Icons.star_half_rounded, text: "Easy"),
+                    ],
                   ),
                   SizedBox(
                     height: 10,
@@ -118,46 +143,43 @@ class RecipeDetailsPage extends StatelessWidget {
                   Text(
                     recipe.instructions,
                     style:
-                        TextStyle(fontSize: 16, color: AppColors.textSecondary),
+                        TextStyle(fontSize: 16, color: AppColors.textPrimary),
                   ),
                   SizedBox(
-                    height: 10,
+                    height: 8,
                   ),
-                  // Ingredient list
-                  SectionTitle(titleText: "Ingredients"),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: List.generate(recipe.ingredients.length, (index) {
-                      return Column(children: [
-                        Row(
-                          children: [
-                            // Name
-                            Expanded(
-                              child: EntryText(
-                                  text: recipe.ingredients[index]['name']),
-                            ),
-                            SizedBox(width: 8),
-                            // Amount
-                            SizedBox(
-                                width: 20,
-                                child: EntryText(
-                                  text: recipe.ingredients[index]["amount"],
-                                )),
-                            // Unit
-                            SizedBox(
-                              width: 80,
-                              child: EntryText(
-                                  text: recipe.ingredients[index]["unit"]),
-                            ),
-                          ],
+
+                  // TabBar
+                  TabBar(
+                    controller: _tabController,
+                    indicatorWeight: 2,
+                    textScaler: TextScaler.linear(1.1),
+                    tabs: [
+                      Tab(text: 'Ingredients'),
+                      Tab(text: 'Steps'),
+                    ],
+                  ),
+
+                  // ------------ Tab View ---------------
+                  Container(
+                    padding: EdgeInsets.fromLTRB(30, 16, 30, 16),
+                    color: Colors.deepOrange[50],
+                    height: 240,
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        // Ingredients
+                        SingleChildScrollView(
+                          child: IngredientTable(recipe: recipe),
                         ),
-                        Divider(
-                          color: AppColors.divider,
-                          height: 10,
-                        )
-                      ]);
-                    }),
-                  )
+                        // Steps
+                        SingleChildScrollView(
+                          child: StepsList(recipe: recipe),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // ----------------------------
                 ],
               ),
             ),
@@ -168,6 +190,127 @@ class RecipeDetailsPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class StepsList extends StatelessWidget {
+  const StepsList({
+    super.key,
+    required this.recipe,
+  });
+
+  final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: recipe.steps!.length,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: Row(
+            children: [
+              // Numbered Circle Icon
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.divider,
+                child: Text(
+                  (index + 1).toString(),
+                  style: TextStyle(
+                    //fontSize: 14,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              SizedBox(width: 5),
+              // Step text
+              Expanded(
+                child: Text(
+                  recipe.steps![index],
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class IngredientTable extends StatelessWidget {
+  const IngredientTable({
+    super.key,
+    required this.recipe,
+  });
+
+  final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: List.generate(recipe.ingredients.length, (index) {
+        return Column(children: [
+          Row(
+            children: [
+              // Name
+              Expanded(
+                child: EntryText(text: recipe.ingredients[index]['name']),
+              ),
+              SizedBox(width: 8),
+              // Amount
+              SizedBox(
+                  width: 20,
+                  child: EntryText(
+                    text: recipe.ingredients[index]["amount"],
+                  )),
+              // Unit
+              SizedBox(
+                width: 80,
+                child: EntryText(text: recipe.ingredients[index]["unit"]),
+              ),
+            ],
+          ),
+          Divider(
+            color: AppColors.divider,
+            height: 10,
+          )
+        ]);
+      }),
+    );
+  }
+}
+
+class IconTag extends StatelessWidget {
+  final icon;
+  final text;
+
+  const IconTag({super.key, required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 20,
+          color: AppColors.textSubtile,
+        ),
+        Text(
+          text,
+          style: TextStyle(
+            fontWeight: FontWeight.w300,
+            color: AppColors.textSubtile,
+          ),
+        ),
+      ],
     );
   }
 }

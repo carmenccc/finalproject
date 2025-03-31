@@ -3,10 +3,12 @@ class UserModel {
   String password;
   bool isLoggedIn;
   String errorMessage;
+  String userBio;
 
   UserModel(
       {this.username = '',
       this.password = '',
       this.isLoggedIn = false,
-      this.errorMessage = ''});
+      this.errorMessage = '',
+      this.userBio = ''});
 }

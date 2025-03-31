@@ -2,6 +2,7 @@ import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/views/recipe_post.dart';
+import 'package:finalproject/widgets/appBar_nav_con.dart';
 import 'package:finalproject/widgets/app_bar.dart';
 import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
@@ -58,12 +59,12 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
                       children: [
-                        NavIconButton(
+                        AppBarNavIcon(
                           icon: Icons.arrow_back_ios_new,
                           onPress: () => {Navigator.pop(context)},
                         ),
                         Spacer(),
-                        NavIconButton(
+                        AppBarNavIcon(
                           icon: Icons.edit,
                           onPress: () => {
                             Navigator.push(
@@ -329,28 +330,6 @@ class EntryText extends StatelessWidget {
       style: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 16,
-      ),
-    );
-  }
-}
-
-class NavIconButton extends StatelessWidget {
-  final icon;
-  final onPress;
-  const NavIconButton({super.key, required this.icon, required this.onPress});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      //padding: EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: IconButton(
-        iconSize: 16,
-        onPressed: onPress,
-        icon: Icon(icon),
       ),
     );
   }

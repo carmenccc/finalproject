@@ -1,3 +1,4 @@
+import 'package:finalproject/views/splash_screen.dart';
 import 'package:finalproject/views/collection_page.dart';
 import 'package:finalproject/views/home_page.dart';
 import 'package:finalproject/views/profile_page.dart';
@@ -21,9 +22,9 @@ class App extends StatelessWidget {
       //   useMaterial3: true,
       // ),
       theme: AppTheme.lightTheme,
-      initialRoute: '/',
+      initialRoute: '/splashScreen',
       routes: {
-        //'/': (context) => SplashScreen(),
+        '/splashScreen': (context) => SplashScreen(),
         //'/loginPage': (context) => LoginPage(),
         '/homePage': (context) => HomePage(),
         "/collectionPage": (context) => CollectionPage(),

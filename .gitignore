@@ -63,3 +63,7 @@ local.properties
 # System-specific
 .DS_Store
 Thumbs.db
+
+# Ignore Android NDK and CMake build artifacts
+android/.cxx/
+android/app/.cxx/

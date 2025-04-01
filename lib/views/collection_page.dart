@@ -34,7 +34,8 @@ class CollectionPage extends StatelessWidget {
             {'name': 'salsa roja (tomato sauce)', 'amount': '1', 'unit': 'cup'},
           ],
           instructions: 'Arrange ingredients on the table for guests to enjoy.',
-          coverImage: 'assets/images/pupusa.jpg',
+          coverImage:
+              'https://media.istockphoto.com/id/1235012545/photo/a-dish-of-pupusas-and-others-mexican-food-on-the-table.jpg?s=2048x2048&w=is&k=20&c=owR5PZ5t3Vwa7hTnmcZiIbYoacXsZP9VU7H6eGlVRWA=',
           albumId: 2,
         ),
         Recipe(
@@ -54,7 +55,8 @@ class CollectionPage extends StatelessWidget {
               {'name': 'pepper', 'amount': '1', 'unit': 'tsp'},
             ],
             instructions: 'Fry all ingredients together in a frying pan.',
-            coverImage: 'assets/images/Fried_Rice.jpg',
+            coverImage:
+                'https://www.bigfattummy.com/wp-content/uploads/2017/09/Prawn-Egg-Fried-Rice-07-678x381.jpg.webp',
             albumId: 7),
       ],
       'Beef Noodle Soup': [
@@ -80,7 +82,8 @@ class CollectionPage extends StatelessWidget {
             {'name': 'salsa roja (tomato sauce)', 'amount': '1', 'unit': 'cup'},
           ],
           instructions: 'Arrange ingredients on the table for guests to enjoy.',
-          coverImage: 'assets/images/pupusa.jpg',
+          coverImage:
+              'https://media.istockphoto.com/id/1235012545/photo/a-dish-of-pupusas-and-others-mexican-food-on-the-table.jpg?s=2048x2048&w=is&k=20&c=owR5PZ5t3Vwa7hTnmcZiIbYoacXsZP9VU7H6eGlVRWA=',
           albumId: 2,
         ),
       ],
@@ -102,7 +105,8 @@ class CollectionPage extends StatelessWidget {
               {'name': 'pepper', 'amount': '1', 'unit': 'tsp'},
             ],
             instructions: 'Fry all ingredients together in a frying pan.',
-            coverImage: 'assets/images/Fried_Rice.jpg',
+            coverImage:
+                'https://www.bigfattummy.com/wp-content/uploads/2017/09/Prawn-Egg-Fried-Rice-07-678x381.jpg.webp',
             albumId: 7),
       ],
     };

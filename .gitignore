@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+pubspec.lock
 
 # Symbolication related
 app.*.symbols
@@ -43,3 +44,22 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Build-related
+build/
+android/.gradle/
+android/app/debug/
+android/app/release/
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+
+# Editor/IDE settings
+.vscode/
+.idea/
+*.iml
+local.properties
+
+# System-specific
+.DS_Store
+Thumbs.db

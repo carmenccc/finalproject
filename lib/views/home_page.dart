@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
+  static const LatLng _pGooglePlex= LatLng(43.4783, -80.5241);
   @override
   Widget build(BuildContext context) {
     // Dummy data
@@ -21,7 +22,9 @@ class HomePage extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: Center(child: Text("MAP")),
+            child: GoogleMap(initialCameraPosition:CameraPosition(
+              target: _pGooglePlex,
+              zoom: 8))
           ),
         ),
 

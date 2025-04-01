@@ -7,86 +7,107 @@ class CollectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Dummy data for saved recipes, categorized by album
+    //This is where the page would access the DB
+
+    //Variables used for DB access
+    //final Map<String, List<Recipe>> _recipies = [];
+    //bool _isLoading = true;
+
+    //Dummy data manually input
     final Map<String, List<Recipe>> categorizedRecipes = {
-      'Favorites': [
+      'All Saved Recipies': [
         Recipe(
           id: 1,
-          title: 'BeaverTails',
+          title: 'Pupusa',
           ingredients: [
-            {'name': 'Flour', 'amount': '2', 'unit': 'cups'},
-            {'name': 'Sugar', 'amount': '1', 'unit': 'tbsp'}
+            {'name': 'masa harnia', 'amount': '2', 'unit': 'cups'},
+            {'name': 'warm water', 'amount': '1 - 1+1/4', 'unit': 'cups'},
+            {'name': 'salt', 'amount': '1/2', 'unit': 'tsp'},
+            {'name': 'shredded cheese', 'amount': '1', 'unit': 'cup'},
+            {'name': 'refried beans', 'amount': '1', 'unit': 'cup'},
+            {
+              'name': 'cooked, shredded pork (chicarrón)',
+              'amount': '1',
+              'unit': 'cup'
+            },
+            {'name': 'curtido (cabbage slaw)', 'amount': '1', 'unit': 'cup'},
+            {'name': 'salsa roja (tomato sauce)', 'amount': '1', 'unit': 'cup'},
           ],
-          instructions: 'Mix all ingredients together and fry.',
-          coverImage:
-              'https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg',
-          albumId: 1,
-        ),
-        Recipe(
-          id: 2,
-          title: 'Breakfast Potatoes',
-          ingredients: [
-            {'name': 'Potatoes', 'amount': '4', 'unit': 'pieces'},
-            {'name': 'Olive Oil', 'amount': '2', 'unit': 'tbsp'}
-          ],
-          instructions: 'Cut potatoes and fry with olive oil.',
-          coverImage:
-              'https://www.themealdb.com/images/media/meals/1550441882.jpg',
-          albumId: 1,
-        ),
-      ],
-      'Desserts': [
-        Recipe(
-          id: 3,
-          title: 'Canadian Butter Tarts',
-          ingredients: [
-            {'name': 'Butter', 'amount': '1/2', 'unit': 'cup'},
-            {'name': 'Sugar', 'amount': '1', 'unit': 'cup'}
-          ],
-          instructions: 'Mix ingredients and bake.',
-          coverImage:
-              'https://www.themealdb.com/images/media/meals/wpputp1511812960.jpg',
+          instructions: 'Arrange ingredients on the table for guests to enjoy.',
+          coverImage: 'assets/images/pupusa.jpg',
           albumId: 2,
         ),
         Recipe(
-          id: 4,
-          title: 'Nanaimo Bars',
+            id: 2,
+            title: 'Fried Rice',
+            ingredients: [
+              {'name': 'cooked rice', 'amount': '2', 'unit': 'cups'},
+              {'name': 'peeled shrimp', 'amount': '1', 'unit': 'cup'},
+              {'name': 'beaten eggs', 'amount': '2', 'unit': 'eggs'},
+              {'name': 'mixed vegtables', 'amount': '1', 'unit': 'cup'},
+              {'name': 'vegetable oil', 'amount': '2', 'unit': 'tbs'},
+              {'name': 'soy sauce', 'amount': '2', 'unit': 'tbs'},
+              {'name': 'sesame oil', 'amount': '1', 'unit': 'tsp'},
+              {'name': 'minced garlic', 'amount': '2', 'unit': 'cloves'},
+              {'name': 'chopped green onion', 'amount': '2', 'unit': 'stalks'},
+              {'name': 'salt', 'amount': '1', 'unit': 'tsp'},
+              {'name': 'pepper', 'amount': '1', 'unit': 'tsp'},
+            ],
+            instructions: 'Fry all ingredients together in a frying pan.',
+            coverImage: 'assets/images/Fried_Rice.jpg',
+            albumId: 7),
+      ],
+      'Beef Noodle Soup': [
+        //THIS WILL BE AN EMPTY ENTRY
+        //Display the function of having an empty album
+      ],
+      'Pupusa': [
+        Recipe(
+          id: 1,
+          title: 'Pupusa',
           ingredients: [
-            {'name': 'Butter', 'amount': '1/2', 'unit': 'cup'},
-            {'name': 'Cocoa Powder', 'amount': '2', 'unit': 'tbsp'}
+            {'name': 'masa harnia', 'amount': '2', 'unit': 'cups'},
+            {'name': 'warm water', 'amount': '1 - 1+1/4', 'unit': 'cups'},
+            {'name': 'salt', 'amount': '1/2', 'unit': 'tsp'},
+            {'name': 'shredded cheese', 'amount': '1', 'unit': 'cup'},
+            {'name': 'refried beans', 'amount': '1', 'unit': 'cup'},
+            {
+              'name': 'cooked, shredded pork (chicarrón)',
+              'amount': '1',
+              'unit': 'cup'
+            },
+            {'name': 'curtido (cabbage slaw)', 'amount': '1', 'unit': 'cup'},
+            {'name': 'salsa roja (tomato sauce)', 'amount': '1', 'unit': 'cup'},
           ],
-          instructions: 'Mix, layer, and chill.',
-          coverImage:
-              'https://www.themealdb.com/images/media/meals/vwuprt1511813703.jpg',
+          instructions: 'Arrange ingredients on the table for guests to enjoy.',
+          coverImage: 'assets/images/pupusa.jpg',
           albumId: 2,
         ),
       ],
-      'Main Dishes': [
+      'Fried Rice': [
         Recipe(
-          id: 5,
-          title: 'Montreal Smoked Meat',
-          ingredients: [
-            {'name': 'Beef Brisket', 'amount': '1', 'unit': 'kg'},
-            {'name': 'Spices', 'amount': 'to taste', 'unit': ''}
-          ],
-          instructions: 'Smoke the beef with spices.',
-          coverImage:
-              'https://www.themealdb.com/images/media/meals/uttupv1511815050.jpg',
-          albumId: 3,
-        ),
-        Recipe(
-          id: 6,
-          title: 'Poutine',
-          ingredients: [
-            {'name': 'Fries', 'amount': '1', 'unit': 'plate'},
-            {'name': 'Gravy', 'amount': '1/2', 'unit': 'cup'}
-          ],
-          instructions: 'Top fries with gravy and cheese curds.',
-          coverImage:
-              'https://www.themealdb.com/images/media/meals/uuyrrx1487327597.jpg',
-          albumId: 3,
-        ),
-      ]
+            id: 2,
+            title: 'Fried Rice',
+            ingredients: [
+              {'name': 'cooked rice', 'amount': '2', 'unit': 'cups'},
+              {'name': 'peeled shrimp', 'amount': '1', 'unit': 'cup'},
+              {'name': 'beaten eggs', 'amount': '2', 'unit': 'eggs'},
+              {'name': 'mixed vegtables', 'amount': '1', 'unit': 'cup'},
+              {'name': 'vegetable oil', 'amount': '2', 'unit': 'tbs'},
+              {'name': 'soy sauce', 'amount': '2', 'unit': 'tbs'},
+              {'name': 'sesame oil', 'amount': '1', 'unit': 'tsp'},
+              {'name': 'minced garlic', 'amount': '2', 'unit': 'cloves'},
+              {'name': 'chopped green onion', 'amount': '2', 'unit': 'stalks'},
+              {'name': 'salt', 'amount': '1', 'unit': 'tsp'},
+              {'name': 'pepper', 'amount': '1', 'unit': 'tsp'},
+            ],
+            instructions: 'Fry all ingredients together in a frying pan.',
+            coverImage: 'assets/images/Fried_Rice.jpg',
+            albumId: 7),
+      ],
     };
+
+    //Scaffold will be rebuilt when database is fully implimented
     return Scaffold(
       body: ListView(
         children: categorizedRecipes.entries.map((entry) {

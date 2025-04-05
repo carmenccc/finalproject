@@ -58,7 +58,7 @@ List<Recipe> dummyRecipes = [
       "Serve warm with salsa or curtido."
     ],
     coverImage:
-        "https://www.themealdb.com/images/media/meals/yqpvwp1511813387.jpg",
+        "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
     albumId: 2,
   ),
   Recipe(
@@ -83,7 +83,7 @@ List<Recipe> dummyRecipes = [
       "Top with halved soft-boiled eggs and chopped green onions."
     ],
     coverImage:
-        "https://www.themealdb.com/images/media/meals/uyqrrv1511816027.jpg",
+        "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
     albumId: 3,
   ),
   Recipe(

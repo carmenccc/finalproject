@@ -1,0 +1,24 @@
+import 'package:finalproject/core/app_colors.dart';
+import 'package:flutter/material.dart';
+
+class AppBarNavIcon extends StatelessWidget {
+  final icon;
+  final onPress;
+  const AppBarNavIcon({super.key, required this.icon, required this.onPress});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      //padding: EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: IconButton(
+        iconSize: 16,
+        onPressed: onPress,
+        icon: Icon(icon),
+      ),
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:finalproject/database/db_connection.dart';
 import 'package:finalproject/views/collection_page.dart';
 import 'package:finalproject/views/home_page.dart';
 import 'package:finalproject/views/profile_page.dart';
@@ -31,6 +32,20 @@ class _MainLayoutState extends State<MainLayout> {
     return Scaffold(
       appBar: CustomAppBar(
         title: "Recipe Manager",
+        actions: [
+          // TEMP: button to reset dummy data
+          IconButton(
+              onPressed: () async {
+                await DBConnection.dbRecipeApp.resetDatabase();
+              },
+              icon: Icon(Icons.settings_backup_restore)),
+          // TEMP: button to download db file
+          IconButton(
+              onPressed: () async {
+                await DBConnection.downloadDbFile();
+              },
+              icon: Icon(Icons.download)),
+        ],
       ),
       body: _pages[_selectedIndex],
       floatingActionButton: FloatingActionButton(

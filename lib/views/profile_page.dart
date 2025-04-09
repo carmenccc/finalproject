@@ -162,7 +162,7 @@ class ProfilePage extends StatelessWidget {
 }
 
 class BestRecipeCard extends StatelessWidget {
-  final Recipe recipe;
+  final RecipeModel recipe;
   const BestRecipeCard({
     super.key,
     required this.recipe,

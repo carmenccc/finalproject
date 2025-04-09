@@ -3,8 +3,6 @@ import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/views/recipe_post.dart';
 import 'package:finalproject/widgets/appBar_nav_con.dart';
-import 'package:finalproject/widgets/app_bar.dart';
-import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
 
 class RecipeDetailsPage extends StatefulWidget {
@@ -24,7 +22,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
     late TabController _tabController = TabController(length: 2, vsync: this);
 
     /** Dummy Data */
-    Recipe recipe = dummyRecipe;
+    RecipeModel recipe = dummyRecipe;
 
     @override
     void dispose() {
@@ -201,7 +199,7 @@ class StepsList extends StatelessWidget {
     required this.recipe,
   });
 
-  final Recipe recipe;
+  final RecipeModel recipe;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +249,7 @@ class IngredientTable extends StatelessWidget {
     required this.recipe,
   });
 
-  final Recipe recipe;
+  final RecipeModel recipe;
 
   @override
   Widget build(BuildContext context) {

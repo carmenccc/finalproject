@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  // final List<Widget>? actions; // Optional actions (e.g., buttons)
+  final List<Widget>? actions; // Optional actions (e.g., buttons)
   final bool showBackButton; // Optional back button
 
   const CustomAppBar({
     super.key,
     required this.title,
-    // this.actions,
+    this.actions,
     this.showBackButton = false,
   });
 
@@ -25,7 +25,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: () => Navigator.of(context).pop(),
             )
           : null,
-      // actions: actions,
+      actions: actions,
     );
   }
 

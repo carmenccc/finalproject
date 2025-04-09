@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-class Recipe {
+class RecipeModel {
   final int? id;
   final String title;
-  final List<Map<String, dynamic>> ingredients;
-  // List of ingredients [{"name": "", "amount": "", "unit": ""}]
+  final List<Map<String, dynamic>>
+      ingredients; // List of ingredients [{"name": "", "amount": "", "unit": ""}]
   final String instructions;
   final List<String>? steps;
   final String coverImage;
   final int albumId;
 
-  Recipe(
+  RecipeModel(
       {this.id,
       required this.title,
       required this.ingredients,
@@ -19,9 +19,10 @@ class Recipe {
       required this.coverImage,
       required this.albumId});
 
-  Map<String, dynamic> toMap() {
+  /// Convert RecipeModel to DB record format
+  Map<String, dynamic> toDBRecord() {
     return {
-      'id': id,
+      'recipeId': id,
       'title': title,
       'ingredients':
           json.encode(ingredients), // Convert ingredients list to JSON string
@@ -32,15 +33,16 @@ class Recipe {
     };
   }
 
-  factory Recipe.fromMap(Map<String, dynamic> dbRecord) {
-    return Recipe(
-        id: dbRecord['id'],
+  /// Convert DB record format to RecipeModel
+  static RecipeModel fromDBRecord(Map<String, dynamic> dbRecord) {
+    return RecipeModel(
+        id: dbRecord['recipeId'],
         title: dbRecord['title'],
         ingredients: List<Map<String, dynamic>>.from(
             json.decode(dbRecord['ingredients'])), // Decode JSON string to list
         instructions: dbRecord['instructions'],
-        steps: List<String>.from(json.decode(dbRecord['instructions'])),
-        coverImage: dbRecord['image'],
+        steps: List<String>.from(json.decode(dbRecord['steps'])),
+        coverImage: dbRecord['coverImage'],
         albumId: dbRecord['albumId']);
   }
 }

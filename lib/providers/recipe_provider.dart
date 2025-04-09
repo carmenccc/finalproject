@@ -1,55 +1,58 @@
-import 'package:finalproject/models/album_model.dart';
-import 'package:finalproject/models/recipe_model.dart';
-import 'package:flutter/material.dart';
+import 'package:finalproject/database/recipe_db_helper.dart';
+import 'package:finalproject/models/recipe_db_result.dart';
+import 'package:flutter/foundation.dart';
+import '../models/recipe_model.dart';
 
 class RecipeProvider with ChangeNotifier {
-  List<Recipe> _recipes = [];
-  List<Album> _albums = [];
-  /** Dummy data here */
+  List<RecipeModel> _allRecipes = [];
+  final RecipeDbHelper _db = RecipeDbHelper();
 
-  List<Recipe> get recipes => _recipes;
-  List<Album> get albums => _albums;
+  List<RecipeModel> get allRecipes => _allRecipes;
 
-  // Fetch all albums
-  Future<void> fetchAlbums() async {
-    //_albums = await RecipeService.getAlbums();
-    notifyListeners();
+  Future<String?> loadAllRecipes() async {
+    RecipeDBResult result = await _db.readAllRecipes();
+    if (result.isSuccess) {
+      _allRecipes = result.recipeList;
+      notifyListeners();
+      return null;
+    } else {
+      return result.message;
+    }
   }
 
-  // Add a new album
-  Future<void> addAlbum(Album album) async {
-    //await RecipeService.insertAlbum(album);
-    //_albums.add(album);
-    notifyListeners();
+  Future<String?> addRecipe(RecipeModel recipe) async {
+    RecipeDBResult result = await _db.insertRecipe(recipe);
+
+    if (result.isSuccess) {
+      return await loadAllRecipes();
+    } else {
+      return result.message;
+    }
   }
 
-  // Fetch all recipes by albumId
-  Future<void> fetchRecipesByAlbumId(int albumId) async {
-    // _recipes = await RecipeService.getRecipesByAlbum(albumId);
-    notifyListeners();
+  Future<String?> deleteRecipe(int id) async {
+    RecipeDBResult result = await _db.deleteRecipe(id);
+
+    if (result.isSuccess) {
+      return await loadAllRecipes();
+    } else {
+      return result.message;
+    }
   }
 
-  // Add a new recipe
-  Future<void> addRecipe(Recipe recipe) async {
-    //await RecipeService.insertRecipe(recipe);
-    //_recipes.add(recipe);
-    notifyListeners();
+  Future<String?> updateRecipe(RecipeModel recipe) async {
+    RecipeDBResult result = await _db.updateRecipe(recipe);
+
+    if (result.isSuccess) {
+      return await loadAllRecipes();
+    } else {
+      return result.message;
+    }
   }
 
-  // Update an existing recipe
-  Future<void> updateRecipe(Recipe recipe) async {
-    // await RecipeService.updateRecipe(recipe);
-    // final index = _recipes.indexWhere((r) => r.id == recipe.id);
-    // if (index != -1) {
-    //   _recipes[index] = recipe; // Update the recipe in the list
-    //   notifyListeners();
-    // }
-  }
-
-  // Delete a recipe
-  Future<void> deleteRecipe(int id) async {
-    // await RecipeService.deleteRecipe(id);
-    // _recipes.removeWhere((recipe) => recipe.id == id);  // Remove from the list
-    // notifyListeners();
-  }
+  // Future<List<RecipeModel>> loadRecipesByAlbum(int albumId) async {
+  //   // Filter recipes of specified album
+  //   return _allRecipes.where((recipe) => recipe.albumId == albumId).toList();
+  //   // notifyListeners();
+  // }
 }

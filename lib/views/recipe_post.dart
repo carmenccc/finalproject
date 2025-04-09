@@ -1,13 +1,19 @@
+import 'dart:io';
+
 import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/app_theme.dart';
 import 'package:finalproject/core/dummy_date.dart';
+import 'package:finalproject/database/db_connection.dart';
 import 'package:finalproject/models/recipe_model.dart';
+import 'package:finalproject/providers/album_provider.dart';
 import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:reactive_forms/reactive_forms.dart';
+import 'package:sqflite/sqflite.dart';
 
 class RecipeFormPage extends StatefulWidget {
-  final Recipe? recipe;
+  final RecipeModel? recipe;
 
   const RecipeFormPage({Key? key, this.recipe}) : super(key: key);
 
@@ -20,8 +26,6 @@ class RecipeFormPage extends StatefulWidget {
 
 class _RecipeFormPageState extends State<RecipeFormPage> {
   //Recipe? recipe;
-  /** Dummy Data */
-  final List<Map<String, dynamic>> _albums = dummyAlbums;
 
   //Form elements
   final _formKey = GlobalKey<FormState>();
@@ -51,7 +55,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
             .toList() ??
         [];
     _steps = widget.recipe?.steps ?? [];
-    _selectedAlbumId = widget.recipe?.albumId ?? 1;
+    _selectedAlbumId = widget.recipe?.albumId ?? 0;
     _coverImage = widget.recipe?.coverImage ??
         'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg';
   }
@@ -84,7 +88,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   void _saveRecipe() {
     if (_formKey.currentState!.validate()) {
-      Recipe updatedRecipe = Recipe(
+      RecipeModel updatedRecipe = RecipeModel(
         title: _titleController.text,
         instructions: _instructionsController.text,
         ingredients: _ingredientList,
@@ -100,6 +104,11 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    /** Dummy Data */
+    // final List<Map<String, dynamic>> _albums = dummyAlbums;
+    final albumProvider = Provider.of<AlbumProvider>(context, listen: true);
+    final _albums = albumProvider.allAlbums;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? "Edit Recipe" : "Create Recipe"),
@@ -340,8 +349,8 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                         decoration: InputDecoration(labelText: 'Save to Album'),
                         items: _albums
                             .map((e) => DropdownMenuItem<int>(
-                                  value: e['id'],
-                                  child: Text(e['name']),
+                                  value: e.id,
+                                  child: Text(e.name),
                                 ))
                             .toList(),
                         onChanged: (value) {

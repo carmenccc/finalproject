@@ -1,23 +1,26 @@
-class Album {
+class AlbumModel {
   final int? id;
   final String name;
 
-  Album({
+  AlbumModel({
     this.id,
     required this.name,
   });
 
-  Map<String, dynamic> toMap() {
+  /// Convert AlbumModel to DB record format
+  Map<String, dynamic> toDBRecord() {
     return {
-      'id': id,
+      'albumId': id,
       'name': name,
     };
   }
 
-  factory Album.fromMap(Map<String, dynamic> dbRecord) {
-    return Album(
-      id: dbRecord['id'],
-      name: dbRecord['name'],
+  /// Convert DB record format to AlbumModel
+  /// Call it with: final album = AlbumModel.fromDBRecord(row);
+  static AlbumModel fromDBRecord(Map<String, dynamic> map) {
+    return AlbumModel(
+      id: map['albumId'],
+      name: map['name'],
     );
   }
 }

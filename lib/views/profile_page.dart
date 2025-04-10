@@ -190,7 +190,8 @@ class BestRecipeCard extends StatelessWidget {
               //     topLeft: Radius.circular(10),
               //     topRight: Radius.circular(10)),
               child: Image.network(
-                recipe.coverImage,
+                recipe.coverImage ??
+                    "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA=",
                 width: double.infinity,
                 height: 140,
                 fit: BoxFit.cover,

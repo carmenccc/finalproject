@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
@@ -63,10 +65,16 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                         child: Container(
                           height: MediaQuery.of(context).size.height / 2.2,
                           decoration: BoxDecoration(
-                              image: DecorationImage(
-                            fit: BoxFit.cover,
-                            image: NetworkImage(recipe.coverImage),
-                          )),
+                            image: DecorationImage(
+                                fit: BoxFit.cover,
+                                image: recipe.coverImage != null
+                                    ? FileImage(File(recipe.coverImage!))
+                                    : AssetImage(
+                                        'assets/images/placeholder-cover-image.jpg')
+                                // NetworkImage(recipe.coverImage ??
+                                //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
+                                ),
+                          ),
                         ),
                       ),
                       // Nav buttons

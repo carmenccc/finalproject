@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:path/path.dart' as path;
 
 import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/app_theme.dart';
@@ -11,6 +12,8 @@ import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/views/recipe_details_page.dart';
 import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import 'package:sqflite/sqflite.dart';
@@ -27,6 +30,7 @@ class RecipeFormPage extends StatefulWidget {
 class _RecipeFormPageState extends State<RecipeFormPage> {
   /// State variables
   bool get isEditing => widget.recipe != null;
+  File? _pickerImageFile;
 
   /// Form elements
   final _formKey = GlobalKey<FormState>();
@@ -35,7 +39,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   late List<Map<String, dynamic>> _ingredientList;
   late List<String> _steps;
   late int _selectedAlbumId;
-  late String _coverImage;
+  late String? _coverImage;
 
   /// Initialize form data based on edit or create
   @override
@@ -55,12 +59,19 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
         [];
     _steps = widget.recipe?.steps ?? [];
     _selectedAlbumId = widget.recipe?.albumId ?? 0;
-    _coverImage = widget.recipe?.coverImage ??
-        'https://www.themealdb.com//images//media//meals//ryppsv1511815505.jpg';
+    _coverImage = widget.recipe?.coverImage;
   }
 
   /// State Update Methods
-  void _selectImage() {}
+  Future<void> _selectImage() async {
+    final imgPicker = ImagePicker();
+    final pickedImg = await imgPicker.pickImage(source: ImageSource.gallery);
+    if (pickedImg != null) {
+      setState(() {
+        _pickerImageFile = File(pickedImg.path);
+      });
+    }
+  }
 
   void _addIngredient() {
     setState(() {
@@ -95,43 +106,57 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
       return;
     }
 
-    RecipeModel updatedRecipe = RecipeModel(
-      id: isEditing ? widget.recipe!.id : null,
-      title: _titleController.text,
-      instructions: _instructionsController.text,
-      ingredients: _ingredientList,
-      steps: _steps,
-      coverImage: _coverImage,
-      albumId: _selectedAlbumId,
-    );
-
-    //TODO: db operation to add / update the recipe
-    final recipeProvider = Provider.of<RecipeProvider>(context, listen: false);
-    String? errorMessage;
-    // Adding new recipe
-    if (!isEditing) {
-      RecipeDBResult result = await recipeProvider.addRecipe(updatedRecipe);
-      if (result.isSuccess) {
-        Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-                builder: (context) =>
-                    RecipeDetailsPage(recipeId: result.recipeList[0].id!)));
-      } else {
-        errorMessage = result.message;
+    try {
+      // Save cover image into app and get the path
+      if (_pickerImageFile != null) {
+        final fileName = path.basename(_pickerImageFile!.path);
+        final saveDir = await getApplicationDocumentsDirectory();
+        final savedFile =
+            await _pickerImageFile!.copy('${saveDir.path}/$fileName');
+        if (savedFile != null) _coverImage = savedFile.path;
       }
-    }
-    // Editing recipe
-    else {
-      errorMessage = await recipeProvider.updateRecipe(updatedRecipe);
-      if (errorMessage == null) {
-        Navigator.pop(context, updatedRecipe);
+      // Create new RecipeModel
+      RecipeModel updatedRecipe = RecipeModel(
+        id: isEditing ? widget.recipe!.id : null,
+        title: _titleController.text,
+        instructions: _instructionsController.text,
+        ingredients: _ingredientList,
+        steps: _steps,
+        coverImage: _coverImage,
+        albumId: _selectedAlbumId,
+      );
+      // DB operation to add / update the recipe
+      final recipeProvider =
+          Provider.of<RecipeProvider>(context, listen: false);
+      String? errorMessage;
+      // Adding new recipe
+      if (!isEditing) {
+        RecipeDBResult result = await recipeProvider.addRecipe(updatedRecipe);
+        if (result.isSuccess) {
+          Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                  builder: (context) =>
+                      RecipeDetailsPage(recipeId: result.recipeList[0].id!)));
+        } else {
+          errorMessage = result.message;
+        }
       }
-    }
+      // Editing recipe
+      else {
+        errorMessage = await recipeProvider.updateRecipe(updatedRecipe);
+        if (errorMessage == null) {
+          Navigator.pop(context, updatedRecipe);
+        }
+      }
 
-    if (errorMessage != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessage)));
+      if (errorMessage != null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(errorMessage)));
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error in saving recipe: ${e.toString()}')));
     }
   }
 
@@ -165,15 +190,26 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
             key: _formKey, // Associate the form key with the whole form
             child: Column(
               children: [
-                // Cover image
+                // ------------------ Cover image--------------------------------
                 InkWell(
                   onTap: _selectImage,
                   child: SizedBox(
                     height: 250,
                     child: Stack(
                       children: [
-                        Image.network(_coverImage!,
-                            width: double.infinity, fit: BoxFit.cover),
+                        _pickerImageFile != null
+                            ? Image.file(
+                                _pickerImageFile!,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              )
+                            : _coverImage != null
+                                ? Image.file(File(_coverImage!),
+                                    width: double.infinity, fit: BoxFit.cover)
+                                : Image.asset(
+                                    'assets/images/placeholder-cover-image.jpg',
+                                    width: double.infinity,
+                                    fit: BoxFit.cover),
                         Container(
                           width: double.infinity,
                           height: 250,
@@ -201,6 +237,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                   ),
                 ),
 
+                // ------------------ Edit / Add Form --------------------------------
                 Padding(
                   padding: EdgeInsets.all(16),
                   child: Column(
@@ -211,6 +248,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                         decoration: InputDecoration(labelText: 'Recipe Title'),
                         validator: (value) =>
                             value!.isEmpty ? 'Title is requied' : null,
+                        keyboardType: TextInputType.text,
                       ),
                       SizedBox(
                         height: 16,
@@ -227,8 +265,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                         height: 16,
                       ),
 
-                      // Ingredients
-                      // -------------- Instructions ---------------------
+                      // -------------- Ingredients ---------------------
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

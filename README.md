@@ -79,7 +79,7 @@ class  RecipeModel {
 	ingredients;  // List of ingredients [{"name": "", "amount": "", "unit": ""}]
 	final  String  instructions;
 	final  List<String>?  steps;
-	final  String  coverImage;
+	final  String?  coverImage;
 	final  int  albumId;
 };
 

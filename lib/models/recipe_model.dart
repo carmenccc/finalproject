@@ -7,7 +7,7 @@ class RecipeModel {
       ingredients; // List of ingredients [{"name": "", "amount": "", "unit": ""}]
   final String instructions;
   final List<String>? steps;
-  final String coverImage;
+  final String? coverImage;
   final int albumId;
 
   RecipeModel(
@@ -16,7 +16,7 @@ class RecipeModel {
       required this.ingredients,
       required this.instructions,
       this.steps,
-      required this.coverImage,
+      this.coverImage,
       required this.albumId});
 
   /// Convert RecipeModel to DB record format

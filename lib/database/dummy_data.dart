@@ -37,8 +37,8 @@ List<RecipeModel> dummyRecipes = [
       "Cook wheat noodles separately and place them in a bowl.",
       "Pour hot broth over the noodles and garnish with green onions."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg",
     albumId: 1,
   ),
   RecipeModel(
@@ -59,8 +59,8 @@ List<RecipeModel> dummyRecipes = [
       "Cook on a hot griddle for 4 minutes per side until golden brown.",
       "Serve warm with salsa or curtido."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
     albumId: 2,
   ),
   RecipeModel(
@@ -84,8 +84,8 @@ List<RecipeModel> dummyRecipes = [
       "Cook ramen noodles separately and add them to the broth.",
       "Top with halved soft-boiled eggs and chopped green onions."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
     albumId: 1,
   ),
   RecipeModel(
@@ -109,8 +109,8 @@ List<RecipeModel> dummyRecipes = [
       "Pour in beef broth and bay leaves, then simmer for 1 hour.",
       "Add carrots and potatoes, then cook for another 30 minutes."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/vptqpw1511798500.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/vptqpw1511798500.jpg",
     albumId: 2,
   ),
   RecipeModel(
@@ -133,8 +133,8 @@ List<RecipeModel> dummyRecipes = [
       "Cook on low for 6-8 hours until tender.",
       "Slice and serve with sauce."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg",
     albumId: 3,
   ),
   RecipeModel(
@@ -155,8 +155,8 @@ List<RecipeModel> dummyRecipes = [
       "Serve over rice with a fried egg.",
       "Drizzle with gochujang sauce and mix before eating."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
     albumId: 2,
   ),
   RecipeModel(
@@ -181,8 +181,8 @@ List<RecipeModel> dummyRecipes = [
       "Add cooked rice, mixed vegetables, soy sauce, and sesame oil.",
       "Stir-fry until heated through, then top with green onions."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
     albumId: 2,
   ),
   RecipeModel(
@@ -204,8 +204,8 @@ List<RecipeModel> dummyRecipes = [
       "Grill chicken until cooked through, then slice.",
       "Serve in pita bread with cucumber and tomato slices."
     ],
-    coverImage:
-        "https://www.themealdb.com/images/media/meals/kcv6hj1598733479.jpg",
+    // coverImage:
+    //     "https://www.themealdb.com/images/media/meals/kcv6hj1598733479.jpg",
     albumId: 4,
   ),
 ];
@@ -233,7 +233,7 @@ RecipeModel dummyRecipe = RecipeModel(
     "Add cooked rice, mixed vegetables, soy sauce, and sesame oil.",
     "Stir-fry until heated through, then top with green onions."
   ],
-  coverImage:
-      "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
+  // coverImage:
+  //     "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
   albumId: 2,
 );

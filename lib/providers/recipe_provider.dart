@@ -20,14 +20,14 @@ class RecipeProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> addRecipe(RecipeModel recipe) async {
+  Future<RecipeDBResult> addRecipe(RecipeModel recipe) async {
     RecipeDBResult result = await _db.insertRecipe(recipe);
 
     if (result.isSuccess) {
-      return await loadAllRecipes();
-    } else {
-      return result.message;
+      await loadAllRecipes();
     }
+
+    return result;
   }
 
   Future<String?> deleteRecipe(int id) async {
@@ -47,6 +47,14 @@ class RecipeProvider with ChangeNotifier {
       return await loadAllRecipes();
     } else {
       return result.message;
+    }
+  }
+
+  RecipeModel? getRecipeById(int id) {
+    try {
+      return _allRecipes.firstWhere((r) => r.id == id);
+    } catch (e) {
+      return null;
     }
   }
 

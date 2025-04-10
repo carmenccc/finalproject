@@ -9,12 +9,13 @@ class RecipeDbHelper {
     try {
       // db.insert: can take a Map as Row, with key as column name and value as value
       int recipeId = await db.insert('recipes', recipe.toDBRecord());
-      if (recipeId > 0) {
+      RecipeDBResult insertResult = await readRecipeById(recipeId);
+      if (insertResult.recipeList.length > 0) {
         // Insert success
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipe inserted successfully with ID $recipeId",
-            recipeList: []);
+            recipeList: insertResult.recipeList);
       } else {
         return RecipeDBResult(
             isSuccess: false,

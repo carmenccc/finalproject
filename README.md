@@ -6,8 +6,6 @@ This documentation covers:
 - Methods for interacting with the database
 - Provider methods for state management
 
-
-
 ## 1. Relevant Files
 
 ```
@@ -31,9 +29,6 @@ This documentation covers:
 └── README.md
 ```
 
-
-
-
 ## 2. Database Schema
 
 _File_: 📁 /lib/database/db_connection.dart
@@ -56,9 +51,6 @@ CREATE TABLE recipes (
     FOREIGN KEY(albumId) REFERENCES albums(albumId) ON DELETE CASCADE
 );
 ```
-
-
-
 
 ## 3. Data Models
 
@@ -102,9 +94,6 @@ RecipeModel(
  updatedAt: null,
 );
 ```
-
-
-
 
 ## 4. Providers
 
@@ -175,12 +164,12 @@ _File_: 📁 /lib/providers/recipe_provider.dart
 
 **State**: `allRecipes`: A list of all recipes currently loaded into the provider.
 
-| Method                             | Description                                                             | Parameters           | Returns                                                                    |
-| ---------------------------------- | ----------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
-| `loadAllRecipes()`                 | Loads all recipes from the database and updates the `_allRecipes` list. | _(none)_             | `String?` — returns `null` if successful, an error message if unsuccessful |
-| `addRecipe(RecipeModel recipe)`    | Adds a new recipe to the database.                                      | `RecipeModel recipe` | `String?` — returns `null` if successful, an error message if unsuccessful |
-| `deleteRecipe(int id)`             | Deletes a recipe from the database by its ID.                           | `int id`             | `String?` — returns `null` if successful, an error message if unsuccessful |
-| `updateRecipe(RecipeModel recipe)` | Updates an existing recipe in the database.                             | `RecipeModel recipe` | `String?` — returns `null` if successful, an error message if unsuccessful |
+| Method                             | Description                                                             | Parameters           | Returns                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `loadAllRecipes()`                 | Loads all recipes from the database and updates the `_allRecipes` list. | _(none)_             | `String?` — returns `null` if successful, an error message if unsuccessful                           |
+| `addRecipe(RecipeModel recipe)`    | Adds a new recipe to the database.                                      | `RecipeModel recipe` | `RecipeDBResult` — returns the inserted recipe in the recipeList if successful, empty list if failed |
+| `deleteRecipe(int id)`             | Deletes a recipe from the database by its ID.                           | `int id`             | `String?` — returns `null` if successful, an error message if unsuccessful                           |
+| `updateRecipe(RecipeModel recipe)` | Updates an existing recipe in the database.                             | `RecipeModel recipe` | `String?` — returns `null` if successful, an error message if unsuccessful                           |
 
 ---
 
@@ -223,9 +212,6 @@ if (error == null) {
   print("Error: $error");
 }
 ```
-
-
-
 
 ## 5. Database Methods
 
@@ -286,8 +272,8 @@ _File_: 📁 /lib/database/recipe_db_helper.dart
 
 **Return Type**: `RecipeDBResult`
 
-| Field        | Type                | Description                                    |
-| ------------ | ------------------- | ---------------------------------------------- |
-| `isSuccess`  | `bool`              | Indicates whether the operation was successful |
-| `message`    | `String`            | Description or error message                   |
-| `recipeList` | `List<RecipeModel>` | List of recipes (used in read methods)         |
+| Field        | Type                | Description                                       |
+| ------------ | ------------------- | ------------------------------------------------- |
+| `isSuccess`  | `bool`              | Indicates whether the operation was successful    |
+| `message`    | `String`            | Description or error message                      |
+| `recipeList` | `List<RecipeModel>` | List of recipes (used in read and insert methods) |

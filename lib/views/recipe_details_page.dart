@@ -54,6 +54,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
             body: SingleChildScrollView(
               child: Column(
                 children: [
+                  // ------------ App Bar ---------------
                   Stack(
                     children: [
                       // Cover image
@@ -128,7 +129,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                   ),
                   SizedBox(height: 10),
 
-                  // Recipe details
+                  // ------------ Recipe details ---------------
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
@@ -189,16 +190,13 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                             controller: _tabController,
                             children: [
                               // Ingredients
-                              SingleChildScrollView(
-                                child: IngredientTable(recipe: recipe),
-                              ),
+                              IngredientTable(recipe: recipe),
                               // Steps
-                              SingleChildScrollView(
-                                child: StepsList(recipe: recipe),
-                              ),
+                              StepsList(recipe: recipe),
                             ],
                           ),
                         ),
+
                         // ----------------------------
                       ],
                     ),
@@ -214,6 +212,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
   }
 }
 
+// UI Widgets
 class StepsList extends StatelessWidget {
   const StepsList({
     super.key,
@@ -274,36 +273,38 @@ class IngredientTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: List.generate(recipe.ingredients.length, (index) {
-        return Column(children: [
-          Row(
-            children: [
-              // Name
-              Expanded(
-                child: EntryText(text: recipe.ingredients[index]['name']),
-              ),
-              SizedBox(width: 8),
-              // Amount
-              SizedBox(
-                  width: 20,
-                  child: EntryText(
-                    text: recipe.ingredients[index]["amount"],
-                  )),
-              // Unit
-              SizedBox(
-                width: 80,
-                child: EntryText(text: recipe.ingredients[index]["unit"]),
-              ),
-            ],
-          ),
-          Divider(
-            color: AppColors.divider,
-            height: 10,
-          )
-        ]);
-      }),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: List.generate(recipe.ingredients.length, (index) {
+          return Column(children: [
+            Row(
+              children: [
+                // Name
+                Expanded(
+                  child: EntryText(text: recipe.ingredients[index]['name']),
+                ),
+                SizedBox(width: 8),
+                // Amount
+                SizedBox(
+                    width: 20,
+                    child: EntryText(
+                      text: recipe.ingredients[index]["amount"],
+                    )),
+                // Unit
+                SizedBox(
+                  width: 80,
+                  child: EntryText(text: recipe.ingredients[index]["unit"]),
+                ),
+              ],
+            ),
+            Divider(
+              color: AppColors.divider,
+              height: 10,
+            )
+          ]);
+        }),
+      ),
     );
   }
 }

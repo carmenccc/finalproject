@@ -6,6 +6,8 @@ This documentation covers:
 - Methods for interacting with the database
 - Provider methods for state management
 
+
+
 ## 1. Relevant Files
 
 ```
@@ -29,6 +31,9 @@ This documentation covers:
 └── README.md
 ```
 
+
+
+
 ## 2. Database Schema
 
 _File_: 📁 /lib/database/db_connection.dart
@@ -51,6 +56,9 @@ CREATE TABLE recipes (
     FOREIGN KEY(albumId) REFERENCES albums(albumId) ON DELETE CASCADE
 );
 ```
+
+
+
 
 ## 3. Data Models
 
@@ -94,6 +102,9 @@ RecipeModel(
  updatedAt: null,
 );
 ```
+
+
+
 
 ## 4. Providers
 
@@ -212,6 +223,9 @@ if (error == null) {
   print("Error: $error");
 }
 ```
+
+
+
 
 ## 5. Database Methods
 

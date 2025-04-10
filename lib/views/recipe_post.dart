@@ -88,6 +88,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   /// Database Interaction Methods
   void _saveRecipe(BuildContext context) async {
+    if (_formKey.currentState == null) print("❌ currentstate is null");
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("Error: Fields required")));
@@ -95,6 +96,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
     }
 
     RecipeModel updatedRecipe = RecipeModel(
+      id: isEditing ? widget.recipe!.id : null,
       title: _titleController.text,
       instructions: _instructionsController.text,
       ingredients: _ingredientList,

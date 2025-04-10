@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
             builder: (context, albums, recipes, child) {
           // Load provider data on app start
           albums.loadAllAlbums();
-          recipes.loadAllRecipes;
+          recipes.loadAllRecipes();
           return App();
         }));
   }

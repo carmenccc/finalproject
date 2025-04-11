@@ -14,9 +14,9 @@ class CollectionPage extends StatelessWidget {
     //bool _isLoading = true;
 
     //Dummy data manually input
-    final Map<String, List<Recipe>> categorizedRecipes = {
+    final Map<String, List<RecipeModel>> categorizedRecipes = {
       'All Saved Recipies': [
-        Recipe(
+        RecipeModel(
           id: 1,
           title: 'Pupusa',
           ingredients: [
@@ -38,7 +38,7 @@ class CollectionPage extends StatelessWidget {
               'https://media.istockphoto.com/id/1235012545/photo/a-dish-of-pupusas-and-others-mexican-food-on-the-table.jpg?s=2048x2048&w=is&k=20&c=owR5PZ5t3Vwa7hTnmcZiIbYoacXsZP9VU7H6eGlVRWA=',
           albumId: 2,
         ),
-        Recipe(
+        RecipeModel(
             id: 2,
             title: 'Fried Rice',
             ingredients: [
@@ -64,7 +64,7 @@ class CollectionPage extends StatelessWidget {
         //Display the function of having an empty album
       ],
       'Pupusa': [
-        Recipe(
+        RecipeModel(
           id: 1,
           title: 'Pupusa',
           ingredients: [
@@ -88,7 +88,7 @@ class CollectionPage extends StatelessWidget {
         ),
       ],
       'Fried Rice': [
-        Recipe(
+        RecipeModel(
             id: 2,
             title: 'Fried Rice',
             ingredients: [
@@ -116,7 +116,7 @@ class CollectionPage extends StatelessWidget {
       body: ListView(
         children: categorizedRecipes.entries.map((entry) {
           String category = entry.key;
-          List<Recipe> recipes = entry.value;
+          List<RecipeModel> recipes = entry.value;
 
           return ExpansionTile(
             title: Text(category,
@@ -132,7 +132,8 @@ class CollectionPage extends StatelessWidget {
                 : recipes.map((recipe) {
                     return RecipeCard(
                       title: recipe.title,
-                      imageUrl: recipe.coverImage,
+                      imageUrl: recipe.coverImage ??
+                          "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA=",
                       albumId: recipe.albumId,
                     );
                   }).toList(),

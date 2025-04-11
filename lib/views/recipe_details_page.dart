@@ -1,14 +1,18 @@
+import 'dart:io';
+
 import 'package:finalproject/core/app_colors.dart';
 import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
+import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/views/recipe_post.dart';
 import 'package:finalproject/widgets/appBar_nav_con.dart';
 import 'package:finalproject/widgets/app_bar.dart';
-import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class RecipeDetailsPage extends StatefulWidget {
-  const RecipeDetailsPage({super.key});
+  int recipeId;
+  RecipeDetailsPage({super.key, this.recipeId = 1});
 
   @override
   State<RecipeDetailsPage> createState() => _RecipeDetailsPageState();
@@ -16,192 +20,214 @@ class RecipeDetailsPage extends StatefulWidget {
 
 class _RecipeDetailsPageState extends State<RecipeDetailsPage>
     with SingleTickerProviderStateMixin {
+  // Controller for tab bar
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     // GlobalKey for menu botton to locate its position
     final GlobalKey _menuKey = GlobalKey();
-    // Controller for tab bar
-    late TabController _tabController = TabController(length: 2, vsync: this);
 
     /** Dummy Data */
-    Recipe recipe = dummyRecipe;
+    // RecipeModel recipe = dummyRecipe;
+    RecipeModel? recipe =
+        context.watch<RecipeProvider>().getRecipeById(widget.recipeId);
 
-    @override
-    void dispose() {
-      _tabController.dispose();
-      super.dispose();
-    }
-
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Stack(
-              children: [
-                // Cover image
-                Hero(
-                  tag: recipe.title,
-                  child: Container(
-                    height: MediaQuery.of(context).size.height / 2.2,
-                    decoration: BoxDecoration(
-                        image: DecorationImage(
-                      fit: BoxFit.cover,
-                      image: NetworkImage(recipe.coverImage),
-                    )),
-                  ),
-                ),
-                // Nav buttons
-                Positioned(
-                  top: 30,
-                  left: 10,
-                  right: 10,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Row(
-                      children: [
-                        AppBarNavIcon(
-                          icon: Icons.arrow_back_ios_new,
-                          onPress: () => {Navigator.pop(context)},
-                        ),
-                        Spacer(),
-                        AppBarNavIcon(
-                          icon: Icons.edit,
-                          onPress: () => {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    RecipeFormPage(recipe: recipe),
-                              ),
-                            )
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                // Rounded panel corner
-                Positioned(
-                  top: MediaQuery.of(context).size.width - 20,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                )
-              ],
+    return recipe == null
+        ? Scaffold(
+            appBar: CustomAppBar(title: "Recipe Details"),
+            body: Center(
+              child: Text("Recipe does not exist or failed to load..."),
             ),
-
-            // Drag handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            ),
-            SizedBox(height: 10),
-
-            // Recipe details
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
+          )
+        : Scaffold(
+            body: SingleChildScrollView(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title
-                  Text(
-                    recipe.title,
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                  // ------------ App Bar ---------------
+                  Stack(
+                    children: [
+                      // Cover image
+                      Hero(
+                        tag: recipe.title,
+                        child: Container(
+                          height: MediaQuery.of(context).size.height / 2.2,
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                                fit: BoxFit.cover,
+                                image: recipe.coverImage != null
+                                    ? FileImage(File(recipe.coverImage!))
+                                    : AssetImage(
+                                        'assets/images/placeholder-cover-image.jpg')
+                                // NetworkImage(recipe.coverImage ??
+                                //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
+                                ),
+                          ),
+                        ),
+                      ),
+                      // Nav buttons
+                      Positioned(
+                        top: 30,
+                        left: 10,
+                        right: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              AppBarNavIcon(
+                                icon: Icons.arrow_back_ios_new,
+                                onPress: () => {Navigator.pop(context)},
+                              ),
+                              Spacer(),
+                              AppBarNavIcon(
+                                icon: Icons.edit,
+                                onPress: () => {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          RecipeFormPage(recipe: recipe),
+                                    ),
+                                  )
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Rounded panel corner
+                      Positioned(
+                        top: MediaQuery.of(context).size.width - 20,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+
+                  // Drag handle
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                   ),
-                  SizedBox(
-                    height: 16,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      IconTag(icon: Icons.alarm, text: "10 Min"),
-                      SizedBox(width: 10),
-                      IconTag(icon: Icons.eco, text: "120 cal"),
-                      SizedBox(width: 10),
-                      IconTag(icon: Icons.star_half_rounded, text: "Easy"),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Text(
-                    recipe.instructions,
-                    style:
-                        TextStyle(fontSize: 16, color: AppColors.textPrimary),
-                  ),
-                  SizedBox(
-                    height: 8,
-                  ),
+                  SizedBox(height: 10),
 
-                  // TabBar
-                  TabBar(
-                    controller: _tabController,
-                    indicatorWeight: 2,
-                    textScaler: TextScaler.linear(1.1),
-                    tabs: [
-                      Tab(text: 'Ingredients'),
-                      Tab(text: 'Steps'),
-                    ],
-                  ),
-
-                  // ------------ Tab View ---------------
-                  Container(
-                    padding: EdgeInsets.fromLTRB(30, 16, 30, 16),
-                    color: Colors.deepOrange[50],
-                    height: 240,
-                    child: TabBarView(
-                      controller: _tabController,
+                  // ------------ Recipe details ---------------
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Ingredients
-                        SingleChildScrollView(
-                          child: IngredientTable(recipe: recipe),
+                        // Title
+                        Text(
+                          recipe.title,
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        // Steps
-                        SingleChildScrollView(
-                          child: StepsList(recipe: recipe),
+                        SizedBox(
+                          height: 16,
                         ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            IconTag(icon: Icons.alarm, text: "10 Min"),
+                            SizedBox(width: 10),
+                            IconTag(icon: Icons.eco, text: "120 cal"),
+                            SizedBox(width: 10),
+                            IconTag(
+                                icon: Icons.star_half_rounded, text: "Easy"),
+                          ],
+                        ),
+                        SizedBox(
+                          height: 10,
+                        ),
+                        Text(
+                          recipe.instructions,
+                          style: TextStyle(
+                              fontSize: 16, color: AppColors.textPrimary),
+                        ),
+                        SizedBox(
+                          height: 8,
+                        ),
+
+                        // TabBar
+                        TabBar(
+                          controller: _tabController,
+                          indicatorWeight: 2,
+                          textScaler: TextScaler.linear(1.1),
+                          tabs: [
+                            Tab(text: 'Ingredients'),
+                            Tab(text: 'Steps'),
+                          ],
+                        ),
+
+                        // ------------ Tab View ---------------
+                        Container(
+                          padding: EdgeInsets.fromLTRB(30, 16, 30, 16),
+                          color: Colors.deepOrange[50],
+                          height: 240,
+                          child: TabBarView(
+                            controller: _tabController,
+                            children: [
+                              // Ingredients
+                              IngredientTable(recipe: recipe),
+                              // Steps
+                              StepsList(recipe: recipe),
+                            ],
+                          ),
+                        ),
+
+                        // ----------------------------
                       ],
                     ),
                   ),
-                  // ----------------------------
+
+                  SizedBox(
+                    height: 50,
+                  ),
                 ],
               ),
             ),
-
-            SizedBox(
-              height: 50,
-            ),
-          ],
-        ),
-      ),
-    );
+          );
   }
 }
 
+// UI Widgets
 class StepsList extends StatelessWidget {
   const StepsList({
     super.key,
     required this.recipe,
   });
 
-  final Recipe recipe;
+  final RecipeModel recipe;
 
   @override
   Widget build(BuildContext context) {
@@ -251,40 +277,42 @@ class IngredientTable extends StatelessWidget {
     required this.recipe,
   });
 
-  final Recipe recipe;
+  final RecipeModel recipe;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: List.generate(recipe.ingredients.length, (index) {
-        return Column(children: [
-          Row(
-            children: [
-              // Name
-              Expanded(
-                child: EntryText(text: recipe.ingredients[index]['name']),
-              ),
-              SizedBox(width: 8),
-              // Amount
-              SizedBox(
-                  width: 20,
-                  child: EntryText(
-                    text: recipe.ingredients[index]["amount"],
-                  )),
-              // Unit
-              SizedBox(
-                width: 80,
-                child: EntryText(text: recipe.ingredients[index]["unit"]),
-              ),
-            ],
-          ),
-          Divider(
-            color: AppColors.divider,
-            height: 10,
-          )
-        ]);
-      }),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: List.generate(recipe.ingredients.length, (index) {
+          return Column(children: [
+            Row(
+              children: [
+                // Name
+                Expanded(
+                  child: EntryText(text: recipe.ingredients[index]['name']),
+                ),
+                SizedBox(width: 8),
+                // Amount
+                SizedBox(
+                    width: 20,
+                    child: EntryText(
+                      text: recipe.ingredients[index]["amount"],
+                    )),
+                // Unit
+                SizedBox(
+                  width: 80,
+                  child: EntryText(text: recipe.ingredients[index]["unit"]),
+                ),
+              ],
+            ),
+            Divider(
+              color: AppColors.divider,
+              height: 10,
+            )
+          ]);
+        }),
+      ),
     );
   }
 }

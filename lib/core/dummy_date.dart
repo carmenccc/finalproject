@@ -13,8 +13,8 @@ List<Map<String, dynamic>> dummyAlbums = [
 ];
 
 /**List of recipes */
-List<Recipe> dummyRecipes = [
-  Recipe(
+List<RecipeModel> dummyRecipes = [
+  RecipeModel(
     id: 1,
     title: "Beef Noodle Soup",
     ingredients: [
@@ -39,7 +39,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg",
     albumId: 1,
   ),
-  Recipe(
+  RecipeModel(
     id: 2,
     title: "Pupusa",
     ingredients: [
@@ -61,7 +61,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
     albumId: 2,
   ),
-  Recipe(
+  RecipeModel(
     id: 3,
     title: "Spicy Ramen",
     ingredients: [
@@ -86,7 +86,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
     albumId: 3,
   ),
-  Recipe(
+  RecipeModel(
     id: 4,
     title: "Beef Stew",
     ingredients: [
@@ -111,7 +111,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/vptqpw1511798500.jpg",
     albumId: 4,
   ),
-  Recipe(
+  RecipeModel(
     id: 5,
     title: "Beef Brisket",
     ingredients: [
@@ -135,7 +135,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg",
     albumId: 5,
   ),
-  Recipe(
+  RecipeModel(
     id: 6,
     title: "Bibimbap",
     ingredients: [
@@ -157,7 +157,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg",
     albumId: 6,
   ),
-  Recipe(
+  RecipeModel(
     id: 7,
     title: "Fried Rice",
     ingredients: [
@@ -183,7 +183,7 @@ List<Recipe> dummyRecipes = [
         "https://www.themealdb.com/images/media/meals/ryppsv1511815505.jpg",
     albumId: 7,
   ),
-  Recipe(
+  RecipeModel(
     id: 8,
     title: "Shawarma",
     ingredients: [
@@ -209,7 +209,7 @@ List<Recipe> dummyRecipes = [
 ];
 
 /**One single recipe */
-Recipe dummyRecipe = Recipe(
+RecipeModel dummyRecipe = RecipeModel(
   id: 7,
   title: "Fried Rice",
   ingredients: [

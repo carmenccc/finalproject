@@ -1,117 +1,163 @@
+//Album imports
+import 'package:finalproject/database/album_db_helper.dart';
+import 'package:finalproject/models/album_db_result.dart';
+import 'package:finalproject/models/album_model.dart';
+
+//Recipe imports
+import 'package:finalproject/database/recipe_db_helper.dart';
+import 'package:finalproject/models/recipe_db_result.dart';
 import 'package:finalproject/models/recipe_model.dart';
+
+//Practical package imports
 import 'package:flutter/material.dart';
 
-class CollectionPage extends StatelessWidget {
+class CollectionPage extends StatefulWidget {
   const CollectionPage({super.key});
 
   @override
+  CollectionPageState createState() {
+    return CollectionPageState();
+  }
+}
+
+class CollectionPageState extends State<CollectionPage> {
+  //Variables used for DB access
+  List<RecipeModel> _recipies = [];
+  List<AlbumModel> _albums = [];
+  bool _isLoading = true;
+  String _recipieMessage = "";
+  String _albumMessage = "";
+
+  //Initialize state adjustment
+  //Fetch all recipies upon loadup
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  //---------------------DB Functions----------------------
+  //Method to fetch items from the database
+  Future<void> fetchAssets() async {
+    //Fetch the recipies from the DB
+    /*
+    RecipeDBResult recipeResult = await RecipeDbHelper().readAllRecipes();
+    if (recipeResult.isSuccess) {
+      _recipies = recipeResult.recipeList;
+    } else {
+      _recipieMessage = recipeResult.message;
+    }
+    */
+
+    //Fetch the albums from the DB
+    AlbumDBResult albumResult = await AlbumDbHelper().readAllAlbums();
+    if (albumResult.isSuccess) {
+      _albums = albumResult.albumList;
+    } else {
+      _albumMessage = albumResult.message;
+    }
+
+    //Update loading status
+    _isLoading = false;
+  }
+
+  Future<void> fetchRelevantRecipies(int albumId) async {
+    RecipeDBResult recipeResult =
+        await RecipeDbHelper().getRecipesByAlbumId(albumId);
+
+    if (recipeResult.isSuccess) {
+      _recipies = recipeResult.recipeList;
+    } else {
+      _recipieMessage = recipeResult.message;
+    }
+  }
+
+  //Delete function
+  //Album & Recipie deletion combined into one function
+  Future<void> _deleteAsset(int itemId, String itemType) async {
+    //Define variable
+    var result;
+
+    //depending on the item type (indentifier) access DB helper and delete object
+    if (itemType == "recipe") {
+      RecipeDBResult result = await RecipeDbHelper().deleteRecipe(itemId);
+    } else if (itemType == "album") {
+      AlbumDBResult result = await AlbumDbHelper().deleteAlbum(itemId);
+    }
+
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.message)));
+    }
+
+    //If the recipie was successfully deleted, reload all assets and update page
+    if (result.isSuccess) {
+      setState(() {
+        fetchAssets();
+      });
+    }
+  }
+
+  //Confirming the deletion process
+  //Different messages must be displayed based on what is getting deleted
+  Future<void> _confirmDelete(int itemId, String itemType) async {
+    String cautionMessage = "";
+    if (itemType == "recipe") {
+      cautionMessage = "Are you sure you want to delete this recipie?";
+    } else if (itemType == "album") {
+      cautionMessage = "Are you sure you want to delete this album? ";
+      cautionMessage +=
+          "All stored recipies will be deleted if you delete this album!";
+    }
+
+    bool? confirm = await showDialog(
+      context: context,
+      //Create the popup for the user to see upon clicking delete button
+      builder: (context) => AlertDialog(
+        title: Text("Confirm Deletion"),
+        content: Text(cautionMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text("cancel"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text("Delete", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      _deleteAsset(itemId, itemType);
+    }
+  }
+
+  //Clicking on a recipie leads to the details page
+  //Do I have to do something here? I'll come back to it lol
+
+  @override
   Widget build(BuildContext context) {
-    // Dummy data for saved recipes, categorized by album
-    //This is where the page would access the DB
+    /*
+    //---------------Constructing the List for the ExpansionTile-------------------------
+    //Prepare variable for larger lists
+    //These lists have the title of the album + any recipies associated with said album
+    final Map<String, List<RecipeModel>> categorizedRecipes = {};
 
-    //Variables used for DB access
-    //final Map<String, List<Recipe>> _recipies = [];
-    //bool _isLoading = true;
+    //Loop through all albums, adding them and associated recpies to the larger list
+    for (int i = 1; i < _albums.length; i++) {
+      //Find the relevant album name
+      String relevantAlbumName = _albums[i].name;
 
-    //Dummy data manually input
-    final Map<String, List<RecipeModel>> categorizedRecipes = {
-      'All Saved Recipies': [
-        RecipeModel(
-          id: 1,
-          title: 'Pupusa',
-          ingredients: [
-            {'name': 'masa harnia', 'amount': '2', 'unit': 'cups'},
-            {'name': 'warm water', 'amount': '1 - 1+1/4', 'unit': 'cups'},
-            {'name': 'salt', 'amount': '1/2', 'unit': 'tsp'},
-            {'name': 'shredded cheese', 'amount': '1', 'unit': 'cup'},
-            {'name': 'refried beans', 'amount': '1', 'unit': 'cup'},
-            {
-              'name': 'cooked, shredded pork (chicarrón)',
-              'amount': '1',
-              'unit': 'cup'
-            },
-            {'name': 'curtido (cabbage slaw)', 'amount': '1', 'unit': 'cup'},
-            {'name': 'salsa roja (tomato sauce)', 'amount': '1', 'unit': 'cup'},
-          ],
-          instructions: 'Arrange ingredients on the table for guests to enjoy.',
-          coverImage:
-              'https://media.istockphoto.com/id/1235012545/photo/a-dish-of-pupusas-and-others-mexican-food-on-the-table.jpg?s=2048x2048&w=is&k=20&c=owR5PZ5t3Vwa7hTnmcZiIbYoacXsZP9VU7H6eGlVRWA=',
-          albumId: 2,
-        ),
-        RecipeModel(
-            id: 2,
-            title: 'Fried Rice',
-            ingredients: [
-              {'name': 'cooked rice', 'amount': '2', 'unit': 'cups'},
-              {'name': 'peeled shrimp', 'amount': '1', 'unit': 'cup'},
-              {'name': 'beaten eggs', 'amount': '2', 'unit': 'eggs'},
-              {'name': 'mixed vegtables', 'amount': '1', 'unit': 'cup'},
-              {'name': 'vegetable oil', 'amount': '2', 'unit': 'tbs'},
-              {'name': 'soy sauce', 'amount': '2', 'unit': 'tbs'},
-              {'name': 'sesame oil', 'amount': '1', 'unit': 'tsp'},
-              {'name': 'minced garlic', 'amount': '2', 'unit': 'cloves'},
-              {'name': 'chopped green onion', 'amount': '2', 'unit': 'stalks'},
-              {'name': 'salt', 'amount': '1', 'unit': 'tsp'},
-              {'name': 'pepper', 'amount': '1', 'unit': 'tsp'},
-            ],
-            instructions: 'Fry all ingredients together in a frying pan.',
-            coverImage:
-                'https://www.bigfattummy.com/wp-content/uploads/2017/09/Prawn-Egg-Fried-Rice-07-678x381.jpg.webp',
-            albumId: 7),
-      ],
-      'Beef Noodle Soup': [
-        //THIS WILL BE AN EMPTY ENTRY
-        //Display the function of having an empty album
-      ],
-      'Pupusa': [
-        RecipeModel(
-          id: 1,
-          title: 'Pupusa',
-          ingredients: [
-            {'name': 'masa harnia', 'amount': '2', 'unit': 'cups'},
-            {'name': 'warm water', 'amount': '1 - 1+1/4', 'unit': 'cups'},
-            {'name': 'salt', 'amount': '1/2', 'unit': 'tsp'},
-            {'name': 'shredded cheese', 'amount': '1', 'unit': 'cup'},
-            {'name': 'refried beans', 'amount': '1', 'unit': 'cup'},
-            {
-              'name': 'cooked, shredded pork (chicarrón)',
-              'amount': '1',
-              'unit': 'cup'
-            },
-            {'name': 'curtido (cabbage slaw)', 'amount': '1', 'unit': 'cup'},
-            {'name': 'salsa roja (tomato sauce)', 'amount': '1', 'unit': 'cup'},
-          ],
-          instructions: 'Arrange ingredients on the table for guests to enjoy.',
-          coverImage:
-              'https://media.istockphoto.com/id/1235012545/photo/a-dish-of-pupusas-and-others-mexican-food-on-the-table.jpg?s=2048x2048&w=is&k=20&c=owR5PZ5t3Vwa7hTnmcZiIbYoacXsZP9VU7H6eGlVRWA=',
-          albumId: 2,
-        ),
-      ],
-      'Fried Rice': [
-        RecipeModel(
-            id: 2,
-            title: 'Fried Rice',
-            ingredients: [
-              {'name': 'cooked rice', 'amount': '2', 'unit': 'cups'},
-              {'name': 'peeled shrimp', 'amount': '1', 'unit': 'cup'},
-              {'name': 'beaten eggs', 'amount': '2', 'unit': 'eggs'},
-              {'name': 'mixed vegtables', 'amount': '1', 'unit': 'cup'},
-              {'name': 'vegetable oil', 'amount': '2', 'unit': 'tbs'},
-              {'name': 'soy sauce', 'amount': '2', 'unit': 'tbs'},
-              {'name': 'sesame oil', 'amount': '1', 'unit': 'tsp'},
-              {'name': 'minced garlic', 'amount': '2', 'unit': 'cloves'},
-              {'name': 'chopped green onion', 'amount': '2', 'unit': 'stalks'},
-              {'name': 'salt', 'amount': '1', 'unit': 'tsp'},
-              {'name': 'pepper', 'amount': '1', 'unit': 'tsp'},
-            ],
-            instructions: 'Fry all ingredients together in a frying pan.',
-            coverImage:
-                'https://www.bigfattummy.com/wp-content/uploads/2017/09/Prawn-Egg-Fried-Rice-07-678x381.jpg.webp',
-            albumId: 7),
-      ],
-    };
+      //Find all relevant recipies
+      fetchRelevantRecipies(i);
+      List<RecipeModel> relevantRecipies = _recipies;
 
-    //Scaffold will be rebuilt when database is fully implimented
+      categorizedRecipes.putIfAbsent(relevantAlbumName, relevantRecipies);
+    }
+    */
+
+    /*
     return Scaffold(
       body: ListView(
         children: categorizedRecipes.entries.map((entry) {
@@ -141,6 +187,7 @@ class CollectionPage extends StatelessWidget {
         }).toList(),
       ),
     );
+    */
   }
 }
 

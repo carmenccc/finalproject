@@ -138,7 +138,6 @@ class CollectionPageState extends State<CollectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    /*
     //---------------Constructing the List for the ExpansionTile-------------------------
     //Prepare variable for larger lists
     //These lists have the title of the album + any recipies associated with said album
@@ -153,11 +152,10 @@ class CollectionPageState extends State<CollectionPage> {
       fetchRelevantRecipies(i);
       List<RecipeModel> relevantRecipies = _recipies;
 
-      categorizedRecipes.putIfAbsent(relevantAlbumName, relevantRecipies);
+      //Set the gathered information into the Map
+      categorizedRecipes[relevantAlbumName] = relevantRecipies;
     }
-    */
 
-    /*
     return Scaffold(
       body: ListView(
         children: categorizedRecipes.entries.map((entry) {
@@ -187,7 +185,6 @@ class CollectionPageState extends State<CollectionPage> {
         }).toList(),
       ),
     );
-    */
   }
 }
 

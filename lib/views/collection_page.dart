@@ -1,15 +1,17 @@
 //Album imports
-import 'package:finalproject/database/album_db_helper.dart';
-import 'package:finalproject/models/album_db_result.dart';
+import 'package:finalproject/providers/album_provider.dart';
+import 'package:finalproject/providers/album_provider.dart';
 import 'package:finalproject/models/album_model.dart';
 
 //Recipe imports
-import 'package:finalproject/database/recipe_db_helper.dart';
-import 'package:finalproject/models/recipe_db_result.dart';
+import 'package:finalproject/providers/recipe_provider.dart';
+import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/models/recipe_model.dart';
 
 //Practical package imports
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:finalproject/models/recipe_card.dart';
 
 class CollectionPage extends StatefulWidget {
   const CollectionPage({super.key});
@@ -37,63 +39,47 @@ class CollectionPageState extends State<CollectionPage> {
 
   //---------------------DB Functions----------------------
   //Method to fetch items from the database
-  Future<void> fetchAssets() async {
+  //These methods use the prvodier which automatically rebuild the widget
+  //Therefore, no need to implement future calls
+  fetchAssets() {
     //Fetch the recipies from the DB
-    /*
-    RecipeDBResult recipeResult = await RecipeDbHelper().readAllRecipes();
-    if (recipeResult.isSuccess) {
-      _recipies = recipeResult.recipeList;
-    } else {
-      _recipieMessage = recipeResult.message;
-    }
-    */
+    _recipies = context.watch<RecipeProvider>().allRecipes;
 
     //Fetch the albums from the DB
-    AlbumDBResult albumResult = await AlbumDbHelper().readAllAlbums();
-    if (albumResult.isSuccess) {
-      _albums = albumResult.albumList;
-    } else {
-      _albumMessage = albumResult.message;
-    }
+    _albums = context.watch<AlbumProvider>().allAlbums;
 
     //Update loading status
     _isLoading = false;
   }
 
-  Future<void> fetchRelevantRecipies(int albumId) async {
-    RecipeDBResult recipeResult =
-        await RecipeDbHelper().getRecipesByAlbumId(albumId);
-
-    if (recipeResult.isSuccess) {
-      _recipies = recipeResult.recipeList;
-    } else {
-      _recipieMessage = recipeResult.message;
+  //Method to find specific albums
+  List<RecipeModel> fetchRelevantRecipies(int requiredId) {
+    List<RecipeModel> _finalReturn = [];
+    for (RecipeModel recipe in _recipies) {
+      if (recipe.albumId == requiredId) {
+        _finalReturn.add(recipe);
+      }
     }
+
+    return _finalReturn;
   }
 
   //Delete function
   //Album & Recipie deletion combined into one function
-  Future<void> _deleteAsset(int itemId, String itemType) async {
+  _deleteAsset(int itemId, String itemType) async {
     //Define variable
     var result;
 
     //depending on the item type (indentifier) access DB helper and delete object
     if (itemType == "recipe") {
-      RecipeDBResult result = await RecipeDbHelper().deleteRecipe(itemId);
+      result = context.watch<RecipeProvider>().deleteRecipe(itemId);
     } else if (itemType == "album") {
-      AlbumDBResult result = await AlbumDbHelper().deleteAlbum(itemId);
+      result = context.watch<AlbumProvider>().deleteAlbum(itemId);
     }
 
     if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(result.message)));
-    }
-
-    //If the recipie was successfully deleted, reload all assets and update page
-    if (result.isSuccess) {
-      setState(() {
-        fetchAssets();
-      });
     }
   }
 
@@ -144,13 +130,12 @@ class CollectionPageState extends State<CollectionPage> {
     final Map<String, List<RecipeModel>> categorizedRecipes = {};
 
     //Loop through all albums, adding them and associated recpies to the larger list
-    for (int i = 1; i < _albums.length; i++) {
+    for (int i = 0; i < _albums.length; i++) {
       //Find the relevant album name
       String relevantAlbumName = _albums[i].name;
 
       //Find all relevant recipies
-      fetchRelevantRecipies(i);
-      List<RecipeModel> relevantRecipies = _recipies;
+      List<RecipeModel> relevantRecipies = fetchRelevantRecipies(i);
 
       //Set the gathered information into the Map
       categorizedRecipes[relevantAlbumName] = relevantRecipies;
@@ -184,30 +169,6 @@ class CollectionPageState extends State<CollectionPage> {
           );
         }).toList(),
       ),
-    );
-  }
-}
-
-class RecipeCard extends StatelessWidget {
-  final String title;
-  final String imageUrl;
-  final int albumId;
-
-  RecipeCard({
-    required this.title,
-    required this.imageUrl,
-    required this.albumId,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title),
-      leading: Image.network(imageUrl),
-      onTap: () {
-        // Handle recipe tap (view details, edit, delete, etc.)
-        Navigator.pushNamed(context, "/recipeDetailsPage");
-      },
     );
   }
 }

@@ -11,7 +11,7 @@ import 'package:finalproject/models/recipe_model.dart';
 //Practical package imports
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:finalproject/models/recipe_card.dart';
+import 'dart:io';
 
 class CollectionPage extends StatefulWidget {
   const CollectionPage({super.key});
@@ -171,7 +171,14 @@ class CollectionPageState extends State<CollectionPage> {
                             children: recipes.map((recipe) {
                               return ListTile(
                                 title: Text(recipe.title),
-                                leading: Icon(Icons.fastfood),
+                                leading: Image(
+                                    image: recipe.coverImage != null
+                                        ? FileImage(File(recipe.coverImage!))
+                                        : AssetImage(
+                                            'assets/images/placeholder-cover-image.jpg')
+                                    // NetworkImage(recipe.coverImage ??
+                                    //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
+                                    ),
                                 onTap: () {
                                   Navigator.pushNamed(
                                     context,

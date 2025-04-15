@@ -35,18 +35,23 @@ class CollectionPageState extends State<CollectionPage> {
   @override
   void initState() {
     super.initState();
+    fetchAssets();
+    Future.microtask(() {
+      context.read<RecipeProvider>().loadAllRecipes();
+      context.read<AlbumProvider>().loadAllAlbums();
+    });
   }
 
   //---------------------DB Functions----------------------
   //Method to fetch items from the database
   //These methods use the prvodier which automatically rebuild the widget
   //Therefore, no need to implement future calls
-  fetchAssets() {
+  Future<void> fetchAssets() async {
     //Fetch the recipies from the DB
-    _recipies = context.watch<RecipeProvider>().allRecipes;
+    _recipies = context.read<RecipeProvider>().allRecipes;
 
     //Fetch the albums from the DB
-    _albums = context.watch<AlbumProvider>().allAlbums;
+    _albums = context.read<AlbumProvider>().allAlbums;
 
     //Update loading status
     _isLoading = false;
@@ -66,7 +71,7 @@ class CollectionPageState extends State<CollectionPage> {
 
   //Delete function
   //Album & Recipie deletion combined into one function
-  _deleteAsset(int itemId, String itemType) async {
+  Future<void> _deleteAsset(int itemId, String itemType) async {
     //Define variable
     var result;
 
@@ -142,33 +147,44 @@ class CollectionPageState extends State<CollectionPage> {
     }
 
     return Scaffold(
-      body: ListView(
+        body: Center(
+      child: ListView(
         children: categorizedRecipes.entries.map((entry) {
           String category = entry.key;
           List<RecipeModel> recipes = entry.value;
 
           return ExpansionTile(
-            title: Text(category,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            children: recipes.isEmpty
-                ? [
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text("No recipes saved in this category.",
-                          style: TextStyle(color: Colors.grey)),
-                    )
-                  ]
-                : recipes.map((recipe) {
-                    return RecipeCard(
-                      title: recipe.title,
-                      imageUrl: recipe.coverImage ??
-                          "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA=",
-                      albumId: recipe.albumId,
-                    );
-                  }).toList(),
-          );
+              title: Text(category,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              children: [
+                _isLoading
+                    ? Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : recipes.isEmpty
+                        ? (Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text("No recipies saved in this category.",
+                                style: TextStyle(color: Colors.grey)),
+                          ))
+                        : Column(
+                            children: recipes.map((recipe) {
+                              return ListTile(
+                                title: Text(recipe.title),
+                                leading: Icon(Icons.fastfood),
+                                onTap: () {
+                                  Navigator.pushNamed(
+                                    context,
+                                    "/recipeDetailsPage",
+                                    arguments: recipe.id,
+                                  );
+                                },
+                              );
+                            }).toList(),
+                          ),
+              ]);
         }).toList(),
       ),
-    );
+    ));
   }
 }

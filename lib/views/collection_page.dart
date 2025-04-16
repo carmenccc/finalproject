@@ -148,66 +148,52 @@ class CollectionPageState extends State<CollectionPage> {
     }
 
     return Scaffold(
-      body: Center(
-        child: ListView(
-          children: [
-            //Using the mapped recipies directly to create each expansion tile
-            ...categorizedRecipes.entries.map((entry) {
-              String category = entry.key;
-              List<RecipeModel> recipes = entry.value;
+        body: Center(
+      child: ListView(children: [
+        //Using the mapped recipies directly to create each expansion tile
+        ...categorizedRecipes.entries.map((entry) {
+          String category = entry.key;
+          List<RecipeModel> recipes = entry.value;
 
-              return ExpansionTile(
-                title: Text(
-                  category,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                children: [
-                  _isLoading
-                      ? Center(
-                          child: CircularProgressIndicator(),
-                        )
-                      : recipes.isEmpty
-                          ? Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Text(
-                                "No recipes saved in this category.",
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            )
-                          : Column(
-                              children: recipes.map((recipe) {
-                                return Padding(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 5),
-                                    child: ListTile(
-                                      title: Text(recipe.title),
-                                      leading: Image(
-                                        image: recipe.coverImage != null
-                                            ? FileImage(
-                                                File(recipe.coverImage!))
-                                            : AssetImage(
-                                                    'assets/images/placeholder-cover-image.jpg')
-                                                as ImageProvider,
-                                      ),
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                RecipeDetailsPage(
-                                                    recipeId: recipe.id!),
-                                          ),
-                                        );
-                                      },
-                                    ));
-                              }).toList(),
-                            ),
-                ],
-              );
-            }).toList(),
-          ],
-        ),
-      ),
-    );
+          return ExpansionTile(
+              title: Text(category,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              children: [
+                _isLoading
+                    ? Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : recipes.isEmpty
+                        ? (Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text("No recipies saved in this category.",
+                                style: TextStyle(color: Colors.grey)),
+                          ))
+                        : Column(
+                            children: recipes.map((recipe) {
+                              return ListTile(
+                                title: Text(recipe.title),
+                                leading: Image(
+                                    image: recipe.coverImage != null
+                                        ? FileImage(File(recipe.coverImage!))
+                                        : AssetImage(
+                                            'assets/images/placeholder-cover-image.jpg')
+                                    // NetworkImage(recipe.coverImage ??
+                                    //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
+                                    ),
+                                onTap: () {
+                                  Navigator.pushNamed(
+                                    context,
+                                    "/recipeDetailsPage",
+                                    arguments: recipe.id,
+                                  );
+                                },
+                              );
+                            }).toList(),
+                          ),
+              ]);
+        }).toList(),
+      ]),
+    ));
   }
 }

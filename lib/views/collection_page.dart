@@ -7,6 +7,7 @@ import 'package:finalproject/models/album_model.dart';
 import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/models/recipe_model.dart';
+import 'package:finalproject/views/recipe_details_page.dart';
 
 //Practical package imports
 import 'package:flutter/material.dart';
@@ -180,10 +181,17 @@ class CollectionPageState extends State<CollectionPage> {
                                     //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
                                     ),
                                 onTap: () {
-                                  Navigator.pushNamed(
+                                  // Navigator.pushNamed(
+                                  //   context,
+                                  //   "/recipeDetailsPage",
+                                  //   arguments: recipe.id,
+                                  // );
+                                  Navigator.push(
                                     context,
-                                    "/recipeDetailsPage",
-                                    arguments: recipe.id,
+                                    MaterialPageRoute(
+                                      builder: (context) => RecipeDetailsPage(
+                                          recipeId: recipe.id!),
+                                    ),
                                   );
                                 },
                               );

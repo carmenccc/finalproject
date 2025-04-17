@@ -28,8 +28,6 @@ class CollectionPageState extends State<CollectionPage> {
   List<RecipeModel> _recipies = [];
   List<AlbumModel> _albums = [];
   bool _isLoading = true;
-  String _recipieMessage = "";
-  String _albumMessage = "";
 
   //Initialize state adjustment
   //Fetch all recipies upon loadup
@@ -45,8 +43,8 @@ class CollectionPageState extends State<CollectionPage> {
 
   //---------------------DB Functions----------------------
   //Method to fetch items from the database
-  //These methods use the prvodier which automatically rebuild the widget
-  //Therefore, no need to implement future calls
+  //Read each assets' provider upon loadup
+  //Swap to watch assets once all information is loaded
   Future<void> fetchAssets() async {
     //Fetch the recipies from the DB
     _recipies = context.read<RecipeProvider>().allRecipes;
@@ -56,6 +54,12 @@ class CollectionPageState extends State<CollectionPage> {
 
     //Update loading status
     _isLoading = false;
+  }
+
+  //Change from loading assets to watching for changes
+  Future<void> watchAssets() async {
+    _recipies = context.watch<RecipeProvider>().allRecipes;
+    _albums = context.watch<AlbumProvider>().allAlbums;
   }
 
   //Method to find specific albums
@@ -74,18 +78,18 @@ class CollectionPageState extends State<CollectionPage> {
   //Album & Recipie deletion combined into one function
   Future<void> _deleteAsset(int itemId, String itemType) async {
     //Define variable
-    var result;
+    final result;
 
     //depending on the item type (indentifier) access DB helper and delete object
     if (itemType == "recipe") {
-      result = context.watch<RecipeProvider>().deleteRecipe(itemId);
+      result = context.read<RecipeProvider>().deleteRecipe(itemId);
     } else if (itemType == "album") {
-      result = context.watch<AlbumProvider>().deleteAlbum(itemId);
+      result = context.read<AlbumProvider>().deleteAlbum(itemId);
     }
 
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(result.message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("$itemType was sucessfully deleted.")));
     }
   }
 
@@ -110,7 +114,7 @@ class CollectionPageState extends State<CollectionPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text("cancel"),
+            child: Text("Cancel"),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -134,6 +138,7 @@ class CollectionPageState extends State<CollectionPage> {
     //Prepare variable for larger lists
     //These lists have the title of the album + any recipies associated with said album
     final Map<String, List<RecipeModel>> categorizedRecipes = {};
+    watchAssets();
 
     //Loop through all albums, adding them and associated recpies to the larger list
     for (int i = 0; i < _albums.length; i++) {
@@ -147,55 +152,97 @@ class CollectionPageState extends State<CollectionPage> {
       categorizedRecipes[relevantAlbumName] = relevantRecipies;
     }
 
+    /*Building the body of the page*/
     return Scaffold(
-        body: Center(
-      child: ListView(children: [
-        //Using the mapped recipies directly to create each expansion tile
-        ...categorizedRecipes.entries.map((entry) {
-          String category = entry.key;
-          List<RecipeModel> recipes = entry.value;
+      body: Center(
+        child: ListView(
+          children: categorizedRecipes.entries.map((entry) {
+            String category = entry.key;
+            List<RecipeModel> recipes = entry.value;
 
-          return ExpansionTile(
-              title: Text(category,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            /*Building the Dropdown Menu (Expasion Tiles) for Albums & Recipies*/
+            return ExpansionTile(
+              title: Text(
+                category,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+
+              /*Loading in the recipies*/
               children: [
-                _isLoading
-                    ? Center(
-                        child: CircularProgressIndicator(),
-                      )
-                    : recipes.isEmpty
-                        ? (Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text("No recipies saved in this category.",
-                                style: TextStyle(color: Colors.grey)),
-                          ))
-                        : Column(
-                            children: recipes.map((recipe) {
-                              return ListTile(
-                                title: Text(recipe.title),
-                                leading: Image(
-                                    image: recipe.coverImage != null
-                                        ? FileImage(File(recipe.coverImage!))
-                                        : AssetImage(
+                if (_isLoading)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+
+                /*If there are no recipies in the album, display text accordingly*/
+                else if (recipes.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      "No recipes saved in this category.",
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  )
+
+                /*Build the recipies as List Tiles
+                Padding allows for space between each entry
+                Row to impliment icon button at the end of each recipe -> delete*/
+                else
+                  ...recipes.map((recipe) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 5.0, horizontal: 8.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          //Use Expanded to hold the (dynamic) list of recipies
+                          Expanded(
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(recipe.title),
+                              leading: Image(
+                                //Set width/height to avoid unbounded size
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.cover,
+                                image: recipe.coverImage != null
+                                    ? FileImage(File(recipe.coverImage!))
+                                    : AssetImage(
                                             'assets/images/placeholder-cover-image.jpg')
-                                    // NetworkImage(recipe.coverImage ??
-                                    //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
-                                    ),
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => RecipeDetailsPage(
-                                          recipeId: recipe.id!),
-                                    ),
-                                  );
-                                },
-                              );
-                            }).toList(),
+                                        as ImageProvider,
+                              ),
+
+                              //Redirect to recipie details when tile is pressed
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        RecipeDetailsPage(recipeId: recipe.id!),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-              ]);
-        }).toList(),
-      ]),
-    ));
+
+                          //Leave the expanded to impliment the Delete Icon Button
+                          IconButton(
+                            icon: Icon(Icons.delete_forever),
+                            onPressed: () =>
+                                _confirmDelete(recipe.id!, "recipe"),
+                          )
+                        ],
+                      ),
+                    );
+                  }),
+              ],
+            );
+          }).toList(),
+        ),
+      ),
+    );
   }
 }

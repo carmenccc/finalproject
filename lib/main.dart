@@ -1,6 +1,5 @@
 import 'package:finalproject/app.dart';
 import 'package:finalproject/providers/album_provider.dart';
-import 'package:finalproject/providers/auth_provider.dart';
 import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,12 +11,12 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  // This widget is the root of application.
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
+        /* Providers for centralized recipe data managing */
         providers: [
-          //ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider(create: (_) => RecipeProvider()),
           ChangeNotifierProvider(create: (_) => AlbumProvider()),
         ],

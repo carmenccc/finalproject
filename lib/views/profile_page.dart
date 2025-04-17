@@ -1,9 +1,8 @@
-import 'package:finalproject/app.dart';
 import 'package:finalproject/core/app_colors.dart';
-import 'package:finalproject/core/dummy_date.dart';
+import 'package:finalproject/core/recipes_dummy_data.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/models/user_model.dart';
-import 'package:finalproject/widgets/appBar_nav_con.dart';
+import 'package:finalproject/widgets/app_bar_nav_icon.dart';
 import 'package:flutter/material.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -11,18 +10,21 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    /* Dummy Data */
     final user = UserModel(
         username: "Jolina Don",
         userBio:
             "Kitchener | Coffee lover | Baking enthusiast | Trying to make the world a little brighter, one day at a time.");
     final idealRecipes = dummyRecipes;
+
     return Center(
       child: Scaffold(
           body: SingleChildScrollView(
+        // Whole page scrollable
         child: Stack(children: [
-          // Main Content
           Column(
             children: [
+              // ------------------ Cover Image ----------------------
               Container(
                 height: MediaQuery.of(context).size.height / 3,
                 decoration: BoxDecoration(
@@ -34,9 +36,9 @@ class ProfilePage extends StatelessWidget {
               ),
               // --------- Divider box ----------------
               SizedBox(
-                height: MediaQuery.of(context).size.height / 5,
+                height: MediaQuery.of(context).size.height / 5.5,
               ),
-              // --------- Gallery of my recipes ----------------
+              // ------------- Gallery of my best recipes --------------------
               Center(
                 child: Text(
                   "BEST RECIPES",
@@ -46,19 +48,19 @@ class ProfilePage extends StatelessWidget {
                       color: AppColors.secondary),
                 ),
               ),
-              SizedBox(
-                height: 10,
-              ),
+              // Grid display of recipes
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
                 child: GridView.builder(
                     shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
+                    physics:
+                        NeverScrollableScrollPhysics(), // Prevent scrolling from within the grid
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                      // Define grid layout
+                      crossAxisCount: 2, // Column length
                       crossAxisSpacing: 20,
                       mainAxisSpacing: 15,
-                      childAspectRatio: 0.75,
+                      childAspectRatio: 0.75, // Size of each item
                     ),
                     itemCount: idealRecipes.length,
                     itemBuilder: (context, index) {
@@ -67,7 +69,7 @@ class ProfilePage extends StatelessWidget {
               )
             ],
           ),
-          // Nav bar buttons ------------------------------
+          // ---------------- Nav bar buttons ---------------------
           Positioned(
             top: 30,
             left: 10,
@@ -89,7 +91,8 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
           ),
-          // -------------- User Info Panel ----------------
+          // ------------------- User Info Panel ---------------------
+          // Absolutely positioned floating above
           Positioned(
             top: MediaQuery.of(context).size.height / 4,
             left: 50,
@@ -159,6 +162,8 @@ class ProfilePage extends StatelessWidget {
   }
 }
 
+/// UI Widgets
+/* Card widget for each recipe in grid */
 class BestRecipeCard extends StatelessWidget {
   final RecipeModel recipe;
   const BestRecipeCard({
@@ -169,9 +174,9 @@ class BestRecipeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.pushNamed(context, "/recipeDetailsPage");
-      },
+      // onTap: () {
+      //   Navigator.pushNamed(context, "/recipeDetailsPage");
+      // },
       child: Card(
         elevation: 2,
         shadowColor: AppColors.divider,
@@ -184,9 +189,6 @@ class BestRecipeCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(5), topRight: Radius.circular(5)),
-              // borderRadius: BorderRadius.only(
-              //     topLeft: Radius.circular(10),
-              //     topRight: Radius.circular(10)),
               child: Image.network(
                 recipe.coverImage ??
                     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA=",
@@ -213,8 +215,10 @@ class BestRecipeCard extends StatelessWidget {
                   children: [
                     Text(
                       recipe.title,
-                      style:
-                          TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600),
                     ),
                     Text(
                       recipe.instructions.length < 50
@@ -262,6 +266,7 @@ class BestRecipeCard extends StatelessWidget {
   }
 }
 
+/* Icon Tag for User Data */
 class UserDataTag extends StatelessWidget {
   final String tag;
   final String value;

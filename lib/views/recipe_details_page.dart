@@ -1,18 +1,20 @@
 import 'dart:io';
 
 import 'package:finalproject/core/app_colors.dart';
-import 'package:finalproject/core/dummy_date.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/views/recipe_post.dart';
-import 'package:finalproject/widgets/appBar_nav_con.dart';
+import 'package:finalproject/widgets/app_bar_nav_icon.dart';
 import 'package:finalproject/widgets/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class RecipeDetailsPage extends StatefulWidget {
   int recipeId;
-  RecipeDetailsPage({super.key, this.recipeId = 1});
+
+  /// RecipeDetailsPage Constructor
+  /// recieve the recipeId as parameter to render single recipe details
+  RecipeDetailsPage({super.key, required this.recipeId});
 
   @override
   State<RecipeDetailsPage> createState() => _RecipeDetailsPageState();
@@ -26,6 +28,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
   @override
   void initState() {
     super.initState();
+    // Define tab view for displaying recipe details
     _tabController = TabController(length: 2, vsync: this);
   }
 
@@ -37,17 +40,17 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
 
   @override
   Widget build(BuildContext context) {
-    // GlobalKey for menu botton to locate its position
-    final GlobalKey _menuKey = GlobalKey();
-
-    /** Dummy Data */
-    // RecipeModel recipe = dummyRecipe;
+    /** Retrieve Recipe Date from Provider */
+    // Use watch to subscribe for updates, so this widget rebuild when recipes data changes
     RecipeModel? recipe =
         context.watch<RecipeProvider>().getRecipeById(widget.recipeId);
 
     return recipe == null
         ? Scaffold(
-            appBar: CustomAppBar(title: "Recipe Details"),
+            appBar: CustomAppBar(
+              title: "Recipe Details",
+              showBackButton: true,
+            ),
             body: Center(
               child: Text("Recipe does not exist or failed to load..."),
             ),
@@ -56,7 +59,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
             body: SingleChildScrollView(
               child: Column(
                 children: [
-                  // ------------ App Bar ---------------
+                  // ----------------- Hero Section --------------------
                   Stack(
                     children: [
                       // Cover image
@@ -70,10 +73,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                                 image: recipe.coverImage != null
                                     ? FileImage(File(recipe.coverImage!))
                                     : AssetImage(
-                                        'assets/images/placeholder-cover-image.jpg')
-                                // NetworkImage(recipe.coverImage ??
-                                //     "https://media.istockphoto.com/id/1307964333/vector/kitchenware-vector-pattern.jpg?s=612x612&w=0&k=20&c=tyDNGwCSzJEzHRa_F0-6ANDfMJcUi2YkYCQXMPBxKQA="),
-                                ),
+                                        'assets/images/placeholder-cover-image.jpg')),
                           ),
                         ),
                       ),
@@ -123,7 +123,6 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                       )
                     ],
                   ),
-
                   // Drag handle
                   Center(
                     child: Container(
@@ -155,6 +154,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                         SizedBox(
                           height: 16,
                         ),
+                        // Icon tags
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -169,6 +169,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                         SizedBox(
                           height: 10,
                         ),
+                        // Instructions
                         Text(
                           recipe.instructions,
                           style: TextStyle(
@@ -177,7 +178,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                         SizedBox(
                           height: 8,
                         ),
-
+                        // ------------ Tab View for Details ---------------
                         // TabBar
                         TabBar(
                           controller: _tabController,
@@ -188,8 +189,7 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                             Tab(text: 'Steps'),
                           ],
                         ),
-
-                        // ------------ Tab View ---------------
+                        // Tab view
                         Container(
                           padding: EdgeInsets.fromLTRB(30, 16, 30, 16),
                           color: Colors.deepOrange[50],
@@ -204,8 +204,6 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
                             ],
                           ),
                         ),
-
-                        // ----------------------------
                       ],
                     ),
                   ),
@@ -220,7 +218,8 @@ class _RecipeDetailsPageState extends State<RecipeDetailsPage>
   }
 }
 
-// UI Widgets
+/// UI Widgets
+/* List view for cooking steps */
 class StepsList extends StatelessWidget {
   const StepsList({
     super.key,
@@ -271,6 +270,7 @@ class StepsList extends StatelessWidget {
   }
 }
 
+/* Table for recipe ingredients */
 class IngredientTable extends StatelessWidget {
   const IngredientTable({
     super.key,
@@ -295,7 +295,7 @@ class IngredientTable extends StatelessWidget {
                 SizedBox(width: 8),
                 // Amount
                 SizedBox(
-                    width: 20,
+                    width: 30,
                     child: EntryText(
                       text: recipe.ingredients[index]["amount"],
                     )),
@@ -317,6 +317,7 @@ class IngredientTable extends StatelessWidget {
   }
 }
 
+/* Icon Tag General Dish Data */
 class IconTag extends StatelessWidget {
   final icon;
   final text;
@@ -344,6 +345,7 @@ class IconTag extends StatelessWidget {
   }
 }
 
+/* Text Styling for Ingredient Entries */
 class EntryText extends StatelessWidget {
   final text;
   const EntryText({

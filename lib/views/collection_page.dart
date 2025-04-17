@@ -8,6 +8,7 @@ import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/views/recipe_details_page.dart';
+import 'package:finalproject/widgets/app_bar.dart';
 
 //Practical package imports
 import 'package:flutter/material.dart';
@@ -154,6 +155,10 @@ class CollectionPageState extends State<CollectionPage> {
 
     /*Building the body of the page*/
     return Scaffold(
+      appBar: CustomAppBar(
+        title: "Recipe Collection",
+        showBackButton: false,
+      ),
       body: Center(
         child: ListView(
           children: categorizedRecipes.entries.map((entry) {

@@ -1,26 +1,24 @@
 import 'dart:io';
+import 'package:finalproject/widgets/app_bar.dart';
 import 'package:path/path.dart' as path;
 
 import 'package:finalproject/core/app_colors.dart';
-import 'package:finalproject/core/app_theme.dart';
-import 'package:finalproject/core/dummy_date.dart';
-import 'package:finalproject/database/db_connection.dart';
 import 'package:finalproject/models/recipe_db_result.dart';
 import 'package:finalproject/models/recipe_model.dart';
 import 'package:finalproject/providers/album_provider.dart';
 import 'package:finalproject/providers/recipe_provider.dart';
 import 'package:finalproject/views/recipe_details_page.dart';
-import 'package:finalproject/widgets/recipe_post/section_title.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:reactive_forms/reactive_forms.dart';
-import 'package:sqflite/sqflite.dart';
 
 class RecipeFormPage extends StatefulWidget {
   final RecipeModel? recipe;
 
+  /// RecipeFormPage Constructor
+  /// recieve a recipe object as parameter for edit render
+  /// recieve no parameter for create render
   const RecipeFormPage({Key? key, this.recipe}) : super(key: key);
 
   @override
@@ -30,30 +28,32 @@ class RecipeFormPage extends StatefulWidget {
 class _RecipeFormPageState extends State<RecipeFormPage> {
   /// State variables
   bool get isEditing => widget.recipe != null;
-  File? _pickerImageFile;
+  File? _pickerImageFile; // The image file in current picker
 
-  /// Form elements
+  /// Form fields
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _titleController;
   late TextEditingController _instructionsController;
   late List<Map<String, dynamic>> _ingredientList;
   late List<String> _steps;
   late int _selectedAlbumId;
-  late String? _coverImage;
+  late String? _coverImage; // The image url save to database
 
   /// Initialize form data based on edit or create
   @override
   void initState() {
     super.initState();
 
+    // If recipe data exists (edit state), populate the form field with data from database
     _titleController = TextEditingController(text: widget.recipe?.title ?? '');
     _instructionsController =
         TextEditingController(text: widget.recipe?.instructions ?? '');
-    _ingredientList = widget.recipe?.ingredients
-            .map((e) => {
-                  "name": e["name"].toString(),
-                  "amount": e["amount"].toString(),
-                  "unit": e["unit"].toString()
+    _ingredientList = widget.recipe
+            ?.ingredients // Convert ingredients from string List to object List for render
+            .map((ingredient) => {
+                  "name": ingredient["name"].toString(),
+                  "amount": ingredient["amount"].toString(),
+                  "unit": ingredient["unit"].toString()
                 })
             .toList() ??
         [];
@@ -99,20 +99,19 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   /// Database Interaction Methods
   void _saveRecipe(BuildContext context) async {
-    if (_formKey.currentState == null) print("❌ currentstate is null");
+    // If validation failed, alert with snackbar
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("Error: Fields required")));
       return;
     }
-
     try {
       // Save cover image into app and get the path
       if (_pickerImageFile != null) {
-        final fileName = path.basename(_pickerImageFile!.path);
-        final saveDir = await getApplicationDocumentsDirectory();
-        final savedFile =
-            await _pickerImageFile!.copy('${saveDir.path}/$fileName');
+        final saveDir =
+            await getApplicationDocumentsDirectory(); // Get local storage location
+        final savedFile = await _pickerImageFile!.copy(
+            '${saveDir.path}/${path.basename(_pickerImageFile!.path)}'); // Save file to app storage location
         if (savedFile != null) _coverImage = savedFile.path;
       }
       // Create new RecipeModel
@@ -125,7 +124,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
         coverImage: _coverImage,
         albumId: _selectedAlbumId,
       );
-      // DB operation to add / update the recipe
+      /* Access provider to add or update the recipe */
       final recipeProvider =
           Provider.of<RecipeProvider>(context, listen: false);
       String? errorMessage;
@@ -149,7 +148,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
           Navigator.pop(context, updatedRecipe);
         }
       }
-
+      // Save Error: snachbar alert, no redirection
       if (errorMessage != null) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(errorMessage)));
@@ -162,16 +161,17 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    /** Dummy Data */
-    // final List<Map<String, dynamic>> _albums = dummyAlbums;
+    /** Retrieve Album Data From Provider */
     final albumProvider = Provider.of<AlbumProvider>(context, listen: true);
     final _albums = albumProvider.allAlbums;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? "Edit Recipe" : "Create Recipe"),
-        leading: BackButton(),
+      // -------------------- App Bar ------------------------
+      appBar: CustomAppBar(
+        title: isEditing ? "Edit Recipe" : "Create Recipe",
+        showBackButton: true,
       ),
+      // -------------------- Bottom Save Button ------------------------
       bottomNavigationBar: Padding(
         padding: EdgeInsets.all(16.0),
         child: ElevatedButton(
@@ -192,29 +192,35 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               children: [
                 // ------------------ Cover image--------------------------------
                 InkWell(
+                  // Gesture detector for upload image
                   onTap: _selectImage,
                   child: SizedBox(
                     height: 250,
                     child: Stack(
                       children: [
                         _pickerImageFile != null
+                            // Render image from picker if exists
                             ? Image.file(
                                 _pickerImageFile!,
                                 width: double.infinity,
                                 fit: BoxFit.cover,
                               )
                             : _coverImage != null
+                                // Render image from database if exists
                                 ? Image.file(File(_coverImage!),
                                     width: double.infinity, fit: BoxFit.cover)
+                                // If no image exists, render placeholder-cover-image
                                 : Image.asset(
                                     'assets/images/placeholder-cover-image.jpg',
                                     width: double.infinity,
                                     fit: BoxFit.cover),
+                        // Colored Layer for upload prompt text
                         Container(
                           width: double.infinity,
                           height: 250,
                           color: const Color.fromARGB(155, 109, 108, 108),
                         ),
+                        // Prompt Text for upload image
                         Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -236,13 +242,12 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                     ),
                   ),
                 ),
-
                 // ------------------ Edit / Add Form --------------------------------
                 Padding(
                   padding: EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      // Title
+                      // ------------------ Title ---------------------
                       TextFormField(
                         controller: _titleController,
                         decoration: InputDecoration(labelText: 'Recipe Title'),
@@ -253,7 +258,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                       SizedBox(
                         height: 16,
                       ),
-
+                      // -------------- Instructions ---------------------
                       TextFormField(
                         controller: _instructionsController,
                         decoration: InputDecoration(labelText: 'Instructions'),
@@ -264,7 +269,6 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                       SizedBox(
                         height: 16,
                       ),
-
                       // -------------- Ingredients ---------------------
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,6 +279,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                       Column(
                         spacing: 8,
                         children: _ingredientList.length == 0
+                            // If no existing ingredients, render prompt text
                             ? [
                                 Padding(
                                   padding: const EdgeInsets.only(
@@ -286,6 +291,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                                   ),
                                 ),
                               ]
+                            // Else, render input fields from existing _ingredientList data
                             : List.generate(_ingredientList.length, (index) {
                                 return Row(
                                   children: [
@@ -345,15 +351,13 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                                 );
                               }),
                       ),
+                      // Button to add new ingredient
                       Center(
                         child: IconButton(
                             onPressed: _addIngredient,
                             icon: Icon(Icons.add_circle)),
                       ),
-                      // ---------------------------------------
-
-                      // Steps
-                      // -------------- Steps ---------------------
+                      // ----------------- Steps ---------------------
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -363,6 +367,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                       Column(
                         spacing: 8,
                         children: _steps.length == 0
+                            // If no existing steps, render prompt text
                             ? [
                                 Padding(
                                   padding: const EdgeInsets.only(
@@ -374,6 +379,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                                   ),
                                 ),
                               ]
+                            // Else, render input fields from existing _steps data
                             : List.generate(_steps.length, (index) {
                                 return Row(
                                   children: [
@@ -400,7 +406,6 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                                         onChanged: (val) => _steps[index] = val,
                                       ),
                                     ),
-
                                     // Remove button
                                     IconButton(
                                       icon: Icon(Icons.remove_circle,
@@ -416,9 +421,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                             onPressed: _addStep, icon: Icon(Icons.add_circle)),
                       ),
                       SizedBox(height: 24),
-                      // ---------------------------------------
-
-                      // Album dropdown
+                      // -------------- Album Dropdown ---------------------
                       DropdownButtonFormField<int>(
                           value: _selectedAlbumId,
                           decoration:
@@ -441,6 +444,28 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               ],
             ),
           )),
+    );
+  }
+}
+
+/// UI Widgets
+/* Text styling for section titles */
+class SectionTitle extends StatelessWidget {
+  final String titleText;
+  const SectionTitle({super.key, required this.titleText});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Text(
+        titleText,
+        maxLines: 1,
+        style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).primaryColor),
+      ),
     );
   }
 }

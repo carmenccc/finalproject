@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+/* A custom top nav bar */
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  final List<Widget>? actions; // Optional actions (e.g., buttons)
+  final List<Widget>? actions; // Optional actions (e.g., nav buttons)
   final bool showBackButton; // Optional back button
 
   const CustomAppBar({
@@ -19,12 +20,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         title,
         style: TextStyle(color: Colors.white),
       ),
+      automaticallyImplyLeading: false, // Disable default back button
+      // Conditional render back button
       leading: showBackButton
           ? IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).pop(),
             )
           : null,
+      // Conditional render other nav actions
       actions: actions,
     );
   }

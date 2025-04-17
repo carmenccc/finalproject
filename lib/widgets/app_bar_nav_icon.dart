@@ -9,15 +9,15 @@ class AppBarNavIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      //padding: EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(10),
       ),
       child: IconButton(
         iconSize: 16,
         onPressed: onPress,
         icon: Icon(icon),
+        color: AppColors.background,
       ),
     );
   }

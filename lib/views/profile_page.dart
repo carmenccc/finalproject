@@ -95,13 +95,8 @@ class ProfilePage extends StatelessWidget {
             left: 50,
             right: 50,
             child: Container(
-              height: MediaQuery.of(context).size.height / 5 + 30,
-              //width: 50,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                // boxShadow: [
-                //   BoxShadow(blurRadius: 5, spreadRadius: 0, color: Colors.grey)
-                // ],
                 color: const Color.fromARGB(255, 239, 235, 233),
               ),
               child: Center(
@@ -149,7 +144,10 @@ class ProfilePage extends StatelessWidget {
                           ),
                         ],
                       ),
-                    )
+                    ),
+                    SizedBox(
+                      height: 20,
+                    ),
                   ],
                 ),
               ),

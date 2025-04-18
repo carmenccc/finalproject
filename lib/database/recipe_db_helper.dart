@@ -3,7 +3,8 @@ import 'package:finalproject/models/recipe_db_result.dart';
 import 'package:finalproject/models/recipe_model.dart';
 
 class RecipeDbHelper {
-  // CRUD
+  // Recipe CRUD Operations
+  // All methods returns a RecipeDBResult object with result messages
   Future<RecipeDBResult> insertRecipe(RecipeModel recipe) async {
     final db = await DBConnection.dbRecipeApp.recipeAppDatabase;
     try {
@@ -11,12 +12,13 @@ class RecipeDbHelper {
       int recipeId = await db.insert('recipes', recipe.toDBRecord());
       RecipeDBResult insertResult = await readRecipeById(recipeId);
       if (insertResult.recipeList.length > 0) {
-        // Insert success
+        // Insert succeeds
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipe inserted successfully with ID $recipeId",
             recipeList: insertResult.recipeList);
       } else {
+        // Insert fails
         return RecipeDBResult(
             isSuccess: false,
             message: "Failed to insert recipe",
@@ -37,11 +39,13 @@ class RecipeDbHelper {
         // Convert record map to RecipeModel object
         List<RecipeModel> recipes =
             data.map((e) => RecipeModel.fromDBRecord(e)).toList();
+        // Read succeeds
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipes Retrived Successfully",
             recipeList: recipes);
       } else {
+        // Read fails
         return RecipeDBResult(
             isSuccess: false, message: "No Recipe Found", recipeList: []);
       }
@@ -64,11 +68,13 @@ class RecipeDbHelper {
         // Convert record map to RecipeModel object
         List<RecipeModel> recipes =
             data.map((e) => RecipeModel.fromDBRecord(e)).toList();
+        // Read succeeds
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipe Retrived Successfully",
             recipeList: recipes);
       } else {
+        // Read fails
         return RecipeDBResult(
             isSuccess: false,
             message: "No Matching Recipe Found",
@@ -93,11 +99,13 @@ class RecipeDbHelper {
         // Convert record map to RecipeModel object
         List<RecipeModel> recipes =
             data.map((e) => RecipeModel.fromDBRecord(e)).toList();
+        // Read succeeds
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipe Retrived Successfully",
             recipeList: recipes);
       } else {
+        // Read fails
         return RecipeDBResult(
             isSuccess: false,
             message: "No Matching Recipe Found",
@@ -121,11 +129,13 @@ class RecipeDbHelper {
         whereArgs: [id],
       );
       if (rowsAffected > 0) {
+        // Update succeeds
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipe updated Successfully",
             recipeList: []);
       } else {
+        // Update fails
         return RecipeDBResult(
             isSuccess: false,
             message: "No Matching Record Found",
@@ -147,11 +157,13 @@ class RecipeDbHelper {
         whereArgs: [id],
       );
       if (rowsDeleted > 0) {
+        // Delete succeeds
         return RecipeDBResult(
             isSuccess: true,
             message: "Recipe deleted Successfully",
             recipeList: []);
       } else {
+        // Delete fails
         return RecipeDBResult(
             isSuccess: false,
             message: "No Matching Record Found",

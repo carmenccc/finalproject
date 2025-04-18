@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 class AlbumProvider with ChangeNotifier {
   final AlbumDbHelper _db = AlbumDbHelper();
+  // Store a list of all abums loaded from database
   List<AlbumModel> _allAlbums = [];
 
   List<AlbumModel> get allAlbums => _allAlbums;
@@ -16,12 +17,16 @@ class AlbumProvider with ChangeNotifier {
     AlbumDBResult result = await _db.readAllAlbums();
     if (result.isSuccess) {
       _allAlbums = result.albumList;
+      // This method will notify the listner widgets to rebuild UI
       notifyListeners();
       return null;
     } else {
       return result.message;
     }
   }
+
+  /* CRUD operations on an album */
+  /// All the below methods will call loadAllAlbums() on success to notify listener widgtes
 
   /// Insert a new album
   /// Return a string error message if unsuccessful
